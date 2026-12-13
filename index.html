@@ -1,0 +1,1181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zafar's Journey — Interactive Prototype</title><style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=EB+Garamond&family=Cinzel&display=swap');
+
+*{box-sizing:border-box}body{margin:0;background:#20140e;color:#3e2717;font-family:Georgia,'Times New Roman',serif}main{width:100vw;height:100dvh;display:grid;place-items:center;overflow:hidden}.stage{position:relative;width:min(100vw,177.7778dvh);aspect-ratio:16/9;background-size:100% 100%;background-position:center;overflow:hidden;box-shadow:0 0 70px #0008}.stage.desk{background-image:url('assets/desk.png')}.stage.diary{background-image:url('assets/diary.png')}.hotspot{position:absolute;left:28%;top:52%;width:41%;height:40%;border:0;background:transparent;cursor:pointer;transform:rotate(5deg);border-radius:30%;z-index:2}.hotspot:hover{filter:drop-shadow(0 0 14px #ffdf8e)}.hint{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#24140bd9;color:#ffe9bd;border:1px solid #cda86c;padding:10px 20px;border-radius:40px;font-size:clamp(12px,1.4vw,19px);letter-spacing:.05em;white-space:nowrap;pointer-events:none;z-index:3;animation:pulse 2.5s infinite}@keyframes pulse{50%{box-shadow:0 0 22px #e4a64a88}}.overlay{position:absolute;inset:0;background:#120b08a8;display:flex;align-items:center;justify-content:center;z-index:5;animation:fade .6s ease}.scroll{position:relative;width:65%;height:96%;background:url('assets/scroll.png') center/100% 100% no-repeat;transform-origin:center;animation:unfurl .9s cubic-bezier(.2,.8,.2,1) both}.scroll-content{position:absolute;inset:13% 23% 13% 23%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(5px,1.1vw,18px);text-align:center;overflow:auto;animation:fade 1.2s .55s both}.scroll-content h1{font-size:clamp(17px,2.7vw,38px);margin:0 0 .1em;color:#4e3019}.scroll-content p{font-size:clamp(11px,1.35vw,19px);line-height:1.55;margin:0}.button{background:#57391f;color:#f8e9c7;border:1px solid #aa8656;padding:9px 19px;font-family:Georgia,serif;font-size:clamp(11px,1.2vw,17px);cursor:pointer;border-radius:5px}.button:hover{background:#76502a}.button:focus-visible,.hotspot:focus-visible{outline:3px solid #ffe09a;outline-offset:4px}@keyframes unfurl{from{transform:scaleY(.06);opacity:.2}to{transform:scaleY(1);opacity:1}}@keyframes fade{from{opacity:0}to{opacity:1}}.caption{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#27170ddc;color:#fbe4b6;padding:12px 22px;text-align:center;border-radius:8px;font-size:clamp(12px,1.35vw,19px);max-width:80%}.journal-text{position:absolute;top:13%;left:53%;width:29%;height:68%;font-size:clamp(10px,1.35vw,20px);line-height:1.65;overflow:auto;color:#593b25}.journal-text h2{font-size:1.35em}.page-action{position:absolute;right:12%;bottom:8%;z-index:3}.hidden{display:none!important}@media(max-width:650px){.scroll{width:90%;height:100%}.scroll-content{inset:14% 22%}.scroll-content p{font-size:clamp(9px,2.1vw,13px)}.scroll-content h1{font-size:clamp(15px,3.3vw,22px)}.button{padding:6px 10px}.journal-text{font-size:clamp(8px,2vw,12px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Scroll's actual parchment occupies only the middle of the transparent image. */
+.scroll{width:65%;height:96%}
+.scroll-content{inset:17% 30% 17% 30%;gap:clamp(4px,.8vw,12px);overflow-y:auto;overflow-x:hidden;justify-content:center;scrollbar-width:thin}
+.scroll-content h1{font-size:clamp(13px,2.05vw,29px);line-height:1.12}
+.scroll-content p{font-size:clamp(9px,1.03vw,15px);line-height:1.35;overflow-wrap:anywhere}
+.scroll-content .button{font-size:clamp(10px,1vw,15px);padding:7px 13px;flex-shrink:0}
+@media(max-width:650px){.scroll{width:95%;height:100%}.scroll-content{inset:18% 30% 18% 30%;gap:4px}.scroll-content p{font-size:clamp(7px,1.55vw,11px)}.scroll-content h1{font-size:clamp(11px,2.4vw,17px)}}
+.audio-control{position:absolute;right:2%;top:3%;z-index:9;background:#332012ed;color:#f6e3bf;border:1px solid #bd9962;border-radius:6px;padding:7px 10px;cursor:pointer;font-family:Georgia,serif;font-size:clamp(10px,1vw,15px)}
+.flip-sheet{position:absolute;left:49%;top:5%;width:43%;height:90%;transform-origin:left center;pointer-events:none;z-index:5;transform-style:preserve-3d;display:none}
+.flip-sheet.turning{display:block;animation:flipbook 1.05s ease-in-out forwards}
+.flip-face{position:absolute;inset:0;background:#edc79b;backface-visibility:hidden;box-shadow:inset 15px 0 28px #a26d3d55, -5px 0 16px #4b2e1b55;border-radius:0 9px 9px 0}
+.flip-face.backface{transform:rotateY(180deg);background:#e5bd91;box-shadow:inset -15px 0 28px #a26d3d55;border-radius:9px 0 0 9px}
+@keyframes flipbook{0%{transform:perspective(1200px) rotateY(0deg)}100%{transform:perspective(1200px) rotateY(-180deg)}}
+@media(prefers-reduced-motion:reduce){.flip-sheet.turning{animation-duration:.01ms}}
+
+/* LAW FIRM — edit these values to move characters and resize dialogue. */
+.stage.lawfirm{background-image:url('assets/lawfirm.png')}
+.law-character{position:absolute;bottom:13%;height:auto;width:66%;object-fit:contain;object-position:center bottom;transition:filter .35s ease,opacity .35s ease,transform .35s ease;filter:brightness(.65);pointer-events:none}
+.law-character.zafar{left:-4%}
+.law-character.mother{right:-8%}
+.law-character.speaking{filter:brightness(1.13) drop-shadow(0 0 13px #ffdf9970);transform:translateY(-1%)}
+.law-character.thinking{filter:brightness(.85)}
+.dialogue-box{position:absolute;left:7%;right:7%;bottom:2.5%;min-height:24%;z-index:7;background:linear-gradient(130deg,#1c110eec,#3d281bec);border:1px solid #c6a06c;border-radius:12px;box-shadow:0 9px 32px #0008;color:#f7e9ce;padding:clamp(12px,2vw,27px) clamp(15px,2.5vw,35px);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.dialogue-name{font:700 clamp(12px,1.35vw,20px) Georgia,serif;letter-spacing:.08em;color:#e8c389}
+.dialogue-line{font:clamp(13px,1.65vw,24px)/1.45 Georgia,serif;margin:0;max-width:92%}
+.dialogue-line.thought{font-style:italic;color:#e4d3bb}
+.dialogue-next{position:absolute;right:2%;bottom:9%;border:0;background:transparent;color:#ffe0a6;font-size:clamp(22px,3vw,36px);cursor:pointer;padding:6px 12px}
+.dialogue-next:focus-visible{outline:2px solid #ffe0a6}
+.scene-fade{animation:sceneFade .75s ease both}@keyframes sceneFade{from{opacity:0}to{opacity:1}}
+@media(max-width:650px){.law-character{width:70%;bottom:14%}.law-character.zafar{left:-5%}.law-character.mother{right:-9%}.dialogue-box{min-height:28%;left:3%;right:3%;padding:9px 12px}.dialogue-name{font-size:11px}.dialogue-line{font-size:12px;max-width:88%}}
+
+/* LIBRARY — adjustable illustration and character placement */
+.stage.library{background-image:url('assets/library.png')}
+.library-zafar{position:absolute;left:1%;bottom:14%;height:65%;width:27%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 12px #21130988);pointer-events:none}
+.library-dialogue{z-index:7}
+.library-artifact{position:absolute;left:48%;top:25%;width:26%;height:57%;padding:0;border:0;background:transparent;cursor:pointer;z-index:6;filter:drop-shadow(0 8px 12px #0007);animation:artifactEnter .7s ease both}
+.library-artifact img{width:100%;height:100%;object-fit:contain}
+.library-artifact:hover,.library-artifact:focus-visible{filter:drop-shadow(0 0 15px #ffd48c)}
+.library-artifact.glowing{animation:artifactGlow 1.7s ease-in-out infinite alternate}
+@keyframes artifactEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes artifactGlow{from{filter:drop-shadow(0 0 9px #ffe8a4)}to{filter:drop-shadow(0 0 45px #fff4ac) brightness(1.2)}}
+.artifact-hint{position:absolute;left:48%;top:79%;width:26%;text-align:center;color:#ffe5a8;text-shadow:0 2px 8px #000;font:clamp(11px,1.25vw,18px) Georgia,serif;z-index:6;pointer-events:none}
+.artifact-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(72%,680px);padding:clamp(17px,2.6vw,36px);border:1px solid #cfa46e;border-radius:12px;background:#27170ff5;color:#f8e7c9;box-shadow:0 0 0 999px #120b0890,0 15px 45px #000a;z-index:12;text-align:center}
+.artifact-panel h2{margin:0 0 12px;color:#f5d49e;font-size:clamp(19px,2vw,30px)}
+.artifact-panel p{line-height:1.55;font-size:clamp(13px,1.3vw,19px)}
+.artifact-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.artifact-actions a{display:inline-flex;align-items:center;text-decoration:none}
+.timeflash{position:absolute;inset:0;background:#fff0bc;z-index:15;pointer-events:none;animation:timeflash 1.3s ease-in forwards}
+@keyframes timeflash{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+@media(max-width:650px){.library-zafar{height:58%;bottom:24%;left:0;width:28%}.library-artifact{left:40%;width:35%;top:18%;height:54%}.artifact-hint{left:40%;width:35%;top:72%}.artifact-panel{width:90%}}
+/* Smooth scene changes. Keep fade above dialogue and scroll, but below sound control. */
+.cinematic-fade{position:absolute;inset:0;background:#100b0a;opacity:0;pointer-events:none;z-index:16}
+.stage.library .library-dialogue{z-index:7}
+/* The old illustrated Zafar is intentionally not displayed in the library. */
+
+/* V6: cinematic time travel. Duration ~5.2 seconds, no new images required. */
+.travel-cinema{position:absolute;inset:0;z-index:14;pointer-events:none;overflow:hidden;visibility:hidden;isolation:isolate}
+.travel-cinema.active{visibility:visible}
+.travel-dim{position:absolute;inset:0;background:radial-gradient(circle at 61% 47%,transparent 5%,#100906cc 90%);opacity:0}
+.travel-cinema.active .travel-dim{animation:travelDim 2.7s ease-in forwards}
+.travel-image{position:absolute;left:48%;top:25%;width:26%;height:57%;object-fit:contain;filter:drop-shadow(0 0 15px #ffdb75);opacity:0;transform-origin:center center}
+.travel-cinema.active .travel-image{animation:travelImage 3.55s cubic-bezier(.2,.55,.24,1) forwards}
+.travel-halo{position:absolute;left:61%;top:53%;width:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff9d7 0%,#ffd77d99 22%,#ef9d3240 48%,transparent 75%);transform:translate(-50%,-50%) scale(.2);opacity:0;mix-blend-mode:screen}
+.travel-cinema.active .travel-halo{animation:travelHalo 3.45s ease-in forwards}
+.travel-particles{position:absolute;inset:0;overflow:hidden}
+.travel-particle{position:absolute;left:var(--x);top:var(--y);width:var(--sz);height:var(--sz);border-radius:50%;background:#ffe2a0;box-shadow:0 0 10px 3px #ffb958bb;opacity:0}
+.travel-cinema.active .travel-particle{animation:travelParticle var(--dur) ease-in var(--delay) both}
+.travel-words{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none}
+.travel-word{position:absolute;color:#ffe7b0;font:italic clamp(17px,3vw,43px) Georgia,serif;letter-spacing:.035em;text-shadow:0 2px 22px #000,0 0 22px #f7c36b;opacity:0;text-align:center;width:85%}
+.travel-cinema.active .travel-word:nth-child(1){animation:travelWord .85s ease 1.15s both}
+.travel-cinema.active .travel-word:nth-child(2){animation:travelWord .85s ease 1.95s both}
+.travel-cinema.active .travel-word:nth-child(3){animation:travelWord .85s ease 2.75s both}
+.travel-flash{position:absolute;inset:0;background:radial-gradient(circle,#fffef3,#ffe8aa 55%,#b97834);opacity:0}
+.travel-cinema.active .travel-flash{animation:travelFlash 1s ease 3.35s both}
+.travel-black{position:absolute;inset:0;background:#080606;opacity:0}
+.travel-cinema.active .travel-black{animation:travelBlack 1.15s ease 3.85s forwards}
+@keyframes travelDim{0%{opacity:0}100%{opacity:1}}
+@keyframes travelImage{0%{opacity:1;transform:scale(1) rotate(0);filter:drop-shadow(0 0 6px #ffe6a0)}25%{opacity:1;transform:scale(1.08) rotate(-.6deg);filter:drop-shadow(0 0 34px #ffe0a1)}60%{opacity:1;transform:scale(1.32) rotate(.8deg);filter:drop-shadow(0 0 55px #ffd36a) brightness(1.35)}85%{opacity:1;transform:scale(2.2) rotate(-1deg);filter:blur(2px) brightness(1.8)}100%{opacity:0;transform:scale(5.8);filter:blur(15px) brightness(3)}}
+@keyframes travelHalo{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.2)}40%{opacity:.55}85%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(14)}}
+@keyframes travelParticle{0%{opacity:0;transform:translate(0,0) scale(.2)}22%{opacity:.9}75%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+@keyframes travelWord{0%{opacity:0;transform:translateY(14px) scale(.96)}25%,65%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(1.04)}}
+@keyframes travelFlash{0%,25%{opacity:0}46%{opacity:.98}70%{opacity:.8}100%{opacity:0}}
+@keyframes travelBlack{0%{opacity:0}45%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.travel-cinema.active .travel-image,.travel-cinema.active .travel-halo,.travel-cinema.active .travel-particle,.travel-cinema.active .travel-word,.travel-cinema.active .travel-flash{animation:none!important;opacity:0}.travel-cinema.active .travel-black{animation:none!important;opacity:1}}
+
+/* VERSION 7: reusable diary system. Adjust dimensions/placement here during final polish. */
+.diary-left{position:absolute;left:17%;top:15%;width:29%;height:67%;z-index:2;display:flex;align-items:center;justify-content:center;overflow:auto}
+.diary-artifacts{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:8px}
+.diary-artifact{font:inherit;cursor:pointer;background:#f1d7acb8;border:1px dashed #9a714b;border-radius:7px;color:#5b3c24;min-width:44%;max-width:90%;min-height:86px;padding:10px;box-shadow:0 2px 9px #51341e25}
+.diary-artifact img{width:100%;max-height:180px;object-fit:contain;display:block}
+.diary-artifact:hover,.diary-artifact:focus-visible{outline:2px solid #996734;outline-offset:2px;background:#f7e2bd}
+.diary-meta{position:absolute;left:53%;top:9%;width:30%;text-align:center;font-size:clamp(9px,1vw,14px);letter-spacing:.08em;color:#69482f;z-index:3;pointer-events:none}
+.diary-controls{position:absolute;left:17%;right:17%;bottom:5%;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:7}
+.diary-controls .button{font-size:clamp(9px,1vw,14px);padding:6px 12px}
+.diary-controls .button:disabled{opacity:.38;cursor:not-allowed}
+.diary-count{color:#573c29;background:#f4ddb59e;border-radius:5px;padding:5px 8px;font-size:clamp(9px,1vw,14px)}
+.diary-modal{position:absolute;inset:0;z-index:11;background:#1e130bc9;display:grid;place-items:center;padding:5%}
+.diary-modal-card{position:relative;width:min(540px,88%);max-height:85%;overflow:auto;background:#f3d8ab;color:#4a301e;border:2px solid #b58a57;box-shadow:0 15px 50px #0009;padding:25px 28px;border-radius:8px}
+.diary-modal-card h3{margin:0 30px 12px 0}.diary-modal-card p{line-height:1.6}.diary-modal-card img{display:block;max-width:100%;max-height:35vh;object-fit:contain;margin:12px auto}
+.diary-close{position:absolute;top:9px;right:9px}.diary-inventory{position:absolute;right:2%;top:3%;z-index:7}
+.diary-note{font-size:.82em;font-style:italic;opacity:.8}
+.stage.diary .journal-text{top:16%;height:63%;z-index:2}.stage.diary .journal-text h2{margin-top:0}
+.flip-sheet.turning-back{display:block;left:8%;transform-origin:right center;animation:flipback 1.05s ease-in-out forwards}
+@keyframes flipback{0%{transform:perspective(1200px) rotateY(0deg)}100%{transform:perspective(1200px) rotateY(180deg)}}
+@media(max-width:650px){.diary-artifact{min-height:50px;padding:4px;font-size:9px}.diary-controls{bottom:3%}.diary-controls .button{padding:4px 7px}.diary-modal-card{padding:15px}}
+@media(prefers-reduced-motion:reduce){.flip-sheet.turning-back{animation-duration:.01ms}}
+.stage.diary .journal-text{font-family:Caveat,cursive;font-size:clamp(13px,1.65vw,25px);line-height:1.28;color:#4b301e;scrollbar-width:thin}.journal-text p{margin:.55em 0}.journal-text h2,.diary-meta{font-family:'Cormorant Garamond',Georgia,serif}.button{font-family:Cinzel,Georgia,serif}.diary-modal-card{font-family:'EB Garamond',Georgia,serif;width:min(760px,90%);font-size:clamp(13px,1.5vw,20px);background:#f2dfb9}.diary-artifact{background:none;border:0;box-shadow:none;min-width:0;width:85%;padding:4px;position:relative}.diary-artifact img{max-height:36vh;filter:drop-shadow(0 3px 5px #67452166)}.diary-artifact:hover{background:none;filter:drop-shadow(0 0 8px #c18a36)}.diary-artifact span{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(12px,1.4vw,20px)}.diary-artifacts:has(.diary-artifact:nth-child(3)) .diary-artifact{width:45%;transform:rotate(-4deg)}.diary-artifacts:has(.diary-artifact:nth-child(3)) .diary-artifact:nth-child(2){transform:rotate(5deg)}.diary-inventory{top:auto;bottom:9%;right:2%;width:9%;padding:0;background:none;border:0}.diary-inventory img{width:100%;display:block}.diary-controls{left:5%;right:5%;bottom:1%}.inline-ref{font:inherit;color:#91621e;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 .15em}.item-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.item-button{width:29%;background:none;border:0;cursor:pointer;font:inherit;color:inherit}.item-button img{height:120px;width:100%}.scrap-reading{background:url('assets/scrap.png') 40% 50%/230% auto no-repeat;padding:6% 12%;line-height:1.5}.sand-map{background:url('assets/sand.png') center/cover;border-radius:6px}.sand-map svg{width:100%;height: min(25vh,180px)}.sand-path{stroke-dasharray:400;stroke-dashoffset:400;animation:drawsand 1.4s forwards}@keyframes drawsand{to{stroke-dashoffset:0}}.compass-glow{animation:artifactGlow 1.7s infinite alternate}.diary-note{width:100%;text-align:center}.diary-modal-card a{color:#795020}
+.stage.diary .journal-text,.text-page{font-family:Georgia,serif;font-size:clamp(11px,1.22vw,18px);line-height:1.48;color:#4b301e;overflow:auto;scrollbar-width:thin}.diary-left{top:16%;height:63%;align-items:stretch}.diary-artifacts.text-page{display:block;width:100%;height:100%;padding:0;text-align:left}.text-page p{margin:.55em 0}.diary-artifacts.intro-page{display:block;width:100%;height:100%;padding:0}.intro-page img{width:100%;height:100%;object-fit:contain;object-position:center}.inline-ref{display:inline-block;background:#e5d0a1;border:1px solid #a88b4b;border-radius:4px;padding:.15em .35em;text-decoration:none;color:#684510;font-size:.9em;box-shadow:0 0 8px #d8a54c66}.inline-ref:hover{background:#f9e1a0}.inline-ref.visited{box-shadow:none}.boy-scene{position:relative;height:min(34vh,260px);overflow:hidden;background:#ead4a8;border-radius:5px}.boy-scene.people .boy-art{position:absolute;right:0;bottom:0;width:76%;height:100%;object-fit:contain}.boy-scene.people .zafar-art{position:absolute;left:0;bottom:0;width:32%;height:90%;object-fit:contain}.boy-scene.sand-map svg{height:100%;width:100%}.awakening{position:relative;background:#21170d;overflow:hidden;text-align:center;border-radius:8px;height:min(42vh,330px)}.awakening img{height:100%;max-width:100%;object-fit:contain;position:relative;z-index:2;animation:compassDrift 11s ease-in-out infinite alternate,compassGlow 3.2s ease-out forwards}.awakening-halo{position:absolute;inset:10%;background:radial-gradient(ellipse,#ffe8a8cc,transparent 65%);opacity:0;z-index:1;animation:haloRise 3.6s ease-out forwards}.awakening-ring{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;border:1px solid #ffe3ad;border-radius:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;z-index:1;animation:ringBloom 4.5s ease-out forwards}.awakening-ring+.awakening-ring{animation-delay:1.1s}.awakening.awakened img{animation:none;filter:brightness(1.06) drop-shadow(0 0 26px #ffd875)}.awakening.awakened .awakening-halo{animation:none;opacity:1}.awakening-message{color:#6b4a22;transition:opacity .9s ease}.awakening-next{opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity 1.1s ease,transform 1.1s ease}.awakening-next.shown{opacity:1;transform:none;pointer-events:auto}.clue-scene{position:relative;display:flex;align-items:center;justify-content:center;gap:2%;height:min(34vh,250px);background:#21170d;border-radius:8px;overflow:hidden}.clue-scene img{height:86%;max-width:44%;object-fit:contain;position:relative;z-index:2;animation:clueArrive 1.5s cubic-bezier(.2,.8,.25,1) both,clueGlow 2.8s 1.2s ease-out both}.clue-ring{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;border:1px solid #ffe3ad;border-radius:50%;transform:translate(-50%,-50%);animation:clueRing 2.6s .4s ease-out both}.clue-status{text-align:center;color:#6f4c1f;animation:clueFade 1.1s .8s both}.clue-next{opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity 1s ease,transform 1s ease}.clue-next.shown{opacity:1;transform:none;pointer-events:auto}@keyframes compassDrift{from{transform:translate(-1px,1px) rotate(-.5deg)}to{transform:translate(1.5px,-1px) rotate(.6deg)}}@keyframes compassGlow{0%{filter:brightness(.7)}60%{filter:brightness(1.02) drop-shadow(0 0 10px #ffdf9e)}100%{filter:brightness(1.06) drop-shadow(0 0 26px #ffd875)}}@keyframes haloRise{0%{opacity:0;transform:scale(.92)}55%{opacity:.85}100%{opacity:.95;transform:scale(1.04)}}@keyframes ringBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:.55}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}@keyframes clueArrive{0%{opacity:0;transform:scale(.8) translateY(16px)}65%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}@keyframes clueGlow{from{filter:drop-shadow(0 0 0 #ffd875)}to{filter:drop-shadow(0 0 20px #ffd875)}}@keyframes clueRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}35%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}@keyframes clueFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.awakening img,.awakening-halo,.awakening-ring,.clue-scene img,.clue-ring,.clue-status{animation-duration:1ms!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+/* ===== ENTRY 2 — manuscript lesson, constitution, masked man ===== */
+.e2-choice{transition:background .35s ease,border-color .35s ease,color .35s ease,box-shadow .45s ease,transform .35s ease}
+.e2-choice.e2-correct{animation:e2settle .8s ease both}
+.e2-choice.e2-wrong{animation:e2recoil .45s ease both}
+.e2-verdict{margin:10px 0 4px;padding:10px 14px;border-left:3px solid #b8913f;background:#f6e7c6cc;border-radius:0 5px 5px 0;animation:e2appear .6s ease both}
+.e2-verdict.bad{border-left-color:#a35c4c;background:#f1ddcfcc}
+.e2-verdict p{margin:0}
+.e2-paper{box-shadow:inset 0 0 24px #b08a4a22}
+.entry-two .e2-paper small{display:block;letter-spacing:.14em;color:#7a5a2e;font-size:.72em;text-transform:uppercase;margin-top:4px}
+.e2-slot{transition:background .4s ease,border-color .4s ease,color .4s ease,box-shadow .4s ease}
+.e2-slot.just-placed{animation:e2slotGlow 1.8s ease both}
+.e2-fragment.just-placed{animation:e2chipGlow 1.5s ease both}
+.e2-covenant.complete{box-shadow:0 0 14px #cbab6a55}
+.e2-covenant.just-complete{animation:e2complete 2s ease both}
+.e2-covenant.just-complete .e2-slot{animation:e2slotPulse 1.3s ease both}
+@keyframes e2settle{0%{box-shadow:0 0 0 #e8c26800}45%{box-shadow:0 0 0 4px #e8c26833,0 0 18px #e2b96a66}100%{box-shadow:0 0 0 1px #d8c08a66,0 0 14px #d8b26155}}
+@keyframes e2recoil{0%{transform:translateX(0)}25%{transform:translateX(-3px)}55%{transform:translateX(2px)}100%{transform:none}}
+@keyframes e2slotGlow{0%{background:#f7dd9d00;border-color:#a98a57}35%{background:#f4d68f99;border-color:#c79a3f;box-shadow:0 0 16px #e7bb5f88}100%{background:#f2e2bb88;border-color:#c0a068;box-shadow:0 0 8px #d9b26744}}
+@keyframes e2chipGlow{0%{filter:none}40%{filter:drop-shadow(0 0 10px #e8c268aa)}100%{filter:none}}
+@keyframes e2complete{0%{box-shadow:0 0 0 #0000}40%{box-shadow:0 0 28px #e3bd6bb0}100%{box-shadow:0 0 12px #cbab6a55}}
+@keyframes e2slotPulse{0%{background:#f7dd9d00}50%{background:#f4d68f88}100%{background:#f2e2bb88}}
+#diaryModal.m9 .diary-modal-card{width:min(96%,1000px);max-height:94%;padding:0;background:#17110c;border-color:#8d7345;box-shadow:0 24px 60px #000a;overflow:auto}
+#diaryModal.m9 #diaryModalTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#diaryModal.m9 #diaryModalBody{justify-content:center;align-items:center;padding:0;overflow:visible}
+#diaryModal.m9 .c3bg{animation:exam17zoom 14s ease-out both}
+#diaryModal.m9 .c3shade{background:radial-gradient(ellipse at 34% 48%,#2418099c 0%,#0b0704dd 68%,#090604f5 100%)}
+.m9scene{position:relative;min-height:min(70vh,600px);display:grid;grid-template-columns:minmax(110px,230px) minmax(0,1fr);align-items:center;gap:clamp(14px,2.4vw,34px);width:100%;padding:clamp(14px,3vh,32px) clamp(14px,3vw,40px);color:#f3e5cb;text-align:left}
+.m9portrait{align-self:end;justify-self:center;position:relative}
+.m9portrait:before{content:'';position:absolute;inset:-14% -18% -6%;background:radial-gradient(ellipse at 50% 55%,#e8bb6a33,transparent 68%);z-index:-1}
+.m9portrait img{max-width:100%;max-height:min(58vh,470px);object-fit:contain;filter:drop-shadow(0 12px 26px #000b) drop-shadow(0 0 30px #d9a95a44)}
+.m9talk{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px);max-width:620px}
+.m9kicker{font-size:clamp(9px,.9vw,12px);letter-spacing:.26em;color:#cba96f;text-transform:uppercase}
+.m9question{font-family:'Cormorant Garamond',Georgia,serif;font-weight:normal;font-size:clamp(19px,2.6vw,38px);line-height:1.25;margin:0;color:#f7ead2;text-shadow:0 2px 18px #000;animation:m9reveal 1.1s ease both}
+.m9options{display:grid;gap:8px}
+.m9choice{font:inherit;font-size:clamp(12px,1.25vw,17px);line-height:1.35;text-align:left;color:#f2e3c9;background:#1b1410cc;border:1px solid #8f7444;border-radius:5px;padding:9px 14px;cursor:pointer;animation:m9choiceIn .7s ease both;transition:background .3s,border-color .3s,opacity .5s}
+.m9choice:nth-child(1){animation-delay:.5s}
+.m9choice:nth-child(2){animation-delay:.75s}
+.m9choice:nth-child(3){animation-delay:1s}
+.m9choice:disabled{cursor:default}
+.m9choice small{display:block;font-size:.66em;letter-spacing:.2em;color:#c3a373;margin-bottom:2px}
+.m9choice:hover,.m9choice:focus-visible{background:#3a2b1c;outline:2px solid #e0bd79}
+.m9choice.ok{background:#2c3524e6;border-color:#9db06a;box-shadow:0 0 16px #c9dd8a55}
+.m9choice.no{background:#432621f0;border-color:#c88272;color:#f6ddd4}
+.m9options.settled .m9choice:not(.picked){opacity:.4}
+.m9reply{max-width:620px;opacity:0}
+.m9reply.shown{opacity:1;animation:m9reveal .9s ease both}
+.m9name{font-size:.68em;letter-spacing:.22em;color:#cba96f;margin-bottom:3px}
+.m9line{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(15px,1.7vw,24px);color:#f0dcb8;margin:0;text-shadow:0 2px 14px #000}
+.m9actions{display:flex;flex-wrap:wrap;gap:10px}
+.m9actions .button{width:auto;padding:8px 18px}
+@keyframes m9reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes m9choiceIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:700px){.m9scene{grid-template-columns:1fr;justify-items:center;text-align:center}.m9portrait{order:2;align-self:center}.m9portrait img{max-height:26vh}.m9talk{order:1}.m9options{text-align:left}}
+@media (prefers-reduced-motion:reduce){.m9question,.m9choice,.m9reply.shown,.e2-choice.e2-correct,.e2-choice.e2-wrong,.e2-slot.just-placed,.e2-fragment.just-placed,.e2-covenant.just-complete,.e2-covenant.just-complete .e2-slot,.e2-reveal,.e2map.complete .ring,.l7parch.fresh,.l7reply,.l7meaning{animation-duration:1ms!important;animation-delay:0s!important}}
+/* ===== ENTRY 2 — the teacher's lesson ===== */
+#diaryModal.l7 .diary-modal-card{width:min(96%,880px);max-height:94%;padding:0;background:#17110c;border-color:#8d7345;box-shadow:0 24px 60px #000a;overflow:auto}
+#diaryModal.l7 #diaryModalTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#diaryModal.l7 #diaryModalBody{justify-content:center;align-items:center;padding:0;overflow:visible}
+#diaryModal.l7 .c3bg{animation:exam17zoom 18s ease-out both}
+#diaryModal.l7 .c3shade{background:radial-gradient(ellipse at 50% 26%,#2b1d0f9c 0%,#0d0906e2 68%,#090604f5 100%)}
+.l7scene{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.1vh,13px);padding:clamp(16px,3vh,30px) clamp(16px,4vw,44px);color:#f4e7d0;text-align:center;width:100%;max-width:none;margin:auto;background-color:#17110c;background-image:linear-gradient(#140d08ed,#0a0704f8),url('assets/entry2_intro.png');background-size:cover,cover;background-position:center,center}
+.l7kicker{font-size:clamp(9px,.9vw,12px);letter-spacing:.26em;color:#cba96f;text-transform:uppercase}
+.l7count{font-size:.72em;letter-spacing:.18em;color:#bfa578;margin:0;text-transform:uppercase}
+.l7parch{width:100%;max-width:560px;background:url('assets/lesson.png') center/100% 100% no-repeat,#f2e2bd;padding:clamp(12px,2.2vh,22px) clamp(14px,3vw,28px);color:#422b19;box-shadow:0 12px 28px #0007}
+.l7parch.fresh{animation:l7parch .9s ease}
+.l7parch h2{margin:0;font-size:clamp(22px,2.6vw,34px);line-height:1.1}
+.l7parch p{margin:6px 0 0;font-size:clamp(14px,1.5vw,20px);line-height:1.35;font-style:italic}
+.l7parch small{display:block;margin-top:6px;font-size:.68em;letter-spacing:.14em;text-transform:uppercase;color:#7a5a2e}
+.l7ask{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(15px,1.8vw,23px);line-height:1.3;margin:2px 0 0;color:#f7ead2;max-width:600px}
+.l7options{display:grid;gap:7px;width:100%;max-width:560px;margin:0 auto;text-align:left}
+.l7choice{font:inherit;font-size:clamp(12px,1.2vw,17px);line-height:1.35;text-align:left;color:#f2e3c9;background:#1b1410cc;border:1px solid #8f7444;border-radius:5px;padding:9px 14px;cursor:pointer;transition:background .3s,border-color .3s,color .3s}
+.l7choice:hover,.l7choice:focus-visible{background:#3a2b1c;outline:2px solid #e0bd79}
+.l7choice.picked.ok{background:#2c3524e6;border-color:#9db06a;box-shadow:0 0 16px #c9dd8a55}
+.l7choice.picked.no{background:#432621f0;border-color:#c88272;color:#f6ddd4}
+.l7options.settled .l7choice:not(.picked){opacity:.45}
+.l7reply{width:100%;max-width:600px;text-align:left;animation:l7in .8s ease}
+.l7name{font-size:.66em;letter-spacing:.22em;color:#cba96f}
+.l7line{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,21px);color:#f0dcb8;margin:2px 0 0;line-height:1.35}
+.l7actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:2px}
+.l7actions .button{width:auto;padding:8px 18px}
+.l7note{font-size:.7em;color:#c9b79c;margin:0;line-height:1.35;max-width:600px}
+.l7wheel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:clamp(6px,1.4vw,16px);align-items:center;width:100%;max-width:640px;margin:4px auto}
+.l7core{font-size:clamp(30px,4vw,54px);color:#f5d9a0;line-height:1;text-shadow:0 3px 22px #000;padding:4px 10px}
+.l7meaning{background:#1b1410cc;border:1px solid #8f7444;border-radius:5px;padding:8px 10px;animation:l7in .8s ease}
+.l7meaning strong{display:block;font-weight:normal;font-size:clamp(11px,1.15vw,15px);color:#f2e3c9;line-height:1.3}
+.l7meaning small{font-size:.66em;letter-spacing:.12em;text-transform:uppercase;color:#c3a373}
+@keyframes l7in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes l7parch{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media (max-width:620px){.l7wheel{grid-template-columns:1fr}.l7wheel>*{grid-area:auto!important}}
+/* ===== ENTRY 2 — communities in the agreement ===== */
+.e2map{margin:10px 0 4px;padding:10px 12px 8px;background:#f7e9c8;border:1px solid #c3a570;border-radius:6px}
+.e2map svg{display:block;width:100%;height:auto;max-height:30vh;margin:0 auto}
+.e2map .c1,.e2map .c2,.e2map .c3,.e2map .c4{opacity:0;transition:opacity .9s ease}
+.e2map.on1 .c1,.e2map.on2 .c2,.e2map.on3 .c3,.e2map.on4 .c4{opacity:1}
+.e2map .node circle{fill:#f5e3bb;stroke:#a98a57;stroke-width:1.6}
+.e2map .node text{fill:#4a301e;font-size:11px;font-family:inherit;text-anchor:middle}
+.e2map .ring{fill:none;stroke:#c79a3f;stroke-width:2;stroke-dasharray:8 7}
+.e2map .keep{fill:none;stroke:#a98a57;stroke-width:2;stroke-dasharray:2 4}
+.e2map .dash{fill:none;stroke:#8a6a3c;stroke-width:2;stroke-dasharray:6 5}
+.e2map .solid{fill:none;stroke:#6b8447;stroke-width:2.4}
+.e2map.complete{box-shadow:0 0 18px #d9b26766}
+.e2map.complete .ring{stroke-dasharray:none;animation:e2bound 1.8s ease both}
+.e2map figcaption{font-size:.72em;color:#6f5330;line-height:1.35;margin-top:6px;text-align:center}
+.e2legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin-top:8px}
+.e2legend span{display:inline-flex;align-items:center;gap:6px;font-size:.7em;color:#5b4326;opacity:.32;transition:opacity .6s ease}
+.e2legend span.on{opacity:1}
+.e2legend i{width:16px;border-top:2px solid #6b8447;display:inline-block}
+.e2legend .l1 i{border-top:2px dashed #c79a3f}
+.e2legend .l2 i{border-top:2px dotted #a98a57}
+.e2legend .l3 i{border-top:2px dashed #8a6a3c}
+@keyframes e2bound{0%{stroke:#c79a3f}55%{stroke:#e7c579;stroke-width:3}100%{stroke:#c79a3f}}
+/* ===== ENTRY 3 — timeline and doors ===== */
+.c3timeline{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px auto 4px;max-width:520px;padding:10px 22px 12px;background:#150f0ac4;border:1px solid #6f5734;border-radius:8px;box-shadow:0 10px 30px #0006}
+.c3progress{font-size:clamp(10px,.95vw,13px);letter-spacing:.18em;text-transform:uppercase;color:#d5b77e;margin:0}
+.c3years{gap:12px}
+.c3year{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:130px;padding:10px 18px;background:#241a10f2;border:1px solid #d9b267;border-radius:6px;color:#f5e7ce;font:inherit;cursor:pointer;transition:background .3s,border-color .3s,box-shadow .5s,transform .3s}
+.c3year strong{font-size:clamp(17px,1.9vw,25px);font-weight:normal;letter-spacing:.06em}
+.c3year small{font-size:.64em;letter-spacing:.18em;text-transform:uppercase;color:#e0c187}
+.c3year:hover,.c3year:focus-visible{background:#3a2b1c;border-color:#e0bd79;transform:translateY(-1px)}
+.c3year:not(.explored){box-shadow:0 0 0 1px #e2c07d66,0 0 18px #d9b26755;animation:c3glow 3.6s ease-in-out infinite}
+.c3year.explored{border-color:#8b9a63;box-shadow:0 0 12px #b7c98a33}
+.c3year.explored small{color:#b7c98a}
+@keyframes c3glow{0%,100%{box-shadow:0 0 0 1px #c79a3f55,0 0 12px #d9b26733}50%{box-shadow:0 0 0 1px #ffe0a0cc,0 0 26px #e0b96877}}
+.c3detail{margin-top:10px}
+.c3hint{color:#cfb994;font-style:italic;text-align:center}
+.c3exit{margin-top:12px;text-align:center}
+.c3return{width:auto;padding:9px 20px;animation:c3in .8s ease}
+@keyframes c3in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cinema3 .c3bg{transition:filter 1.8s ease}
+.cinema3 .diary-modal-card{transition:box-shadow 1.8s ease}
+.e3-darken .c3bg{filter:brightness(.45) saturate(.7)}
+.e3-darken .diary-modal-card{box-shadow:inset 0 0 140px 30px #05030299}
+.e3-response{opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease}
+.e3-response.shown{opacity:1;transform:none}
+
+.stage.diary .journal-text{left:51.5%;width:28%;padding-right:9px}.diary-left{left:16%;width:29%}.text-page{padding-right:9px!important}.intro-page{padding-right:0!important}.journal-text,.text-page{scrollbar-width:thin;scrollbar-color:#a68a5b #e5cfaa}.journal-text::-webkit-scrollbar,.text-page::-webkit-scrollbar{width:7px}.journal-text::-webkit-scrollbar-thumb,.text-page::-webkit-scrollbar-thumb{background:#a68a5b;border-radius:8px}.scroll-cue{position:absolute;top:79.5%;width:28%;text-align:center;font-size:clamp(9px,1vw,14px);color:#694819;z-index:4;cursor:pointer;background:#f2dfb9e8;border:1px solid #b69a5a;border-radius:4px;padding:3px;animation:cue 1.6s infinite}.scroll-cue.left{left:16%}.scroll-cue.right{left:51.5%}@keyframes cue{50%{transform:translateY(3px)}}.boy-scene.people{background:url('assets/sand.png') center/cover}.boy-scene.people .boy-art{width:100%;height:100%;object-fit:fill;right:0}.boy-scene.people .zafar-art{width:42%;height:100%;left:8%;object-fit:contain}.boy-dialogue{background:linear-gradient(130deg,#1c110e,#3d281b);color:#f7e9ce;border:1px solid #c6a06c;border-radius:9px;padding:14px 20px;margin-top:8px}.boy-dialogue strong{display:block;color:#e5bb75;text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid #93734e;padding-bottom:6px}.boy-dialogue p{margin:10px 0 0;min-height:3em}
+
+.stage.diary .journal-text,.diary-artifacts.text-page{font-size:clamp(12px,1.43vw,21px);line-height:1.58}.journal-text p,.text-page p{margin:.72em 0}.stage.diary .journal-text{left:51.5%;width:28%;}.diary-left{left:17%;width:28%;}.claim-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.claim-tab{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:132px;padding:16px 13px;border:2px solid #b89a65;border-radius:7px;background:#e7d2aa url('assets/scrap.png') 40% 46%/230% auto no-repeat;color:#513721;font:inherit;font-size:.92em;line-height:1.25;cursor:pointer}.claim-tab[aria-pressed=true]{border-color:#8b621d;box-shadow:0 0 0 2px #d4ae5c;background-color:#f5dba4}.claim-tab:hover,.claim-tab:focus-visible{outline:2px solid #795438}.claim-tab small{margin-top:7px;font-size:.68em;line-height:1.2;text-decoration:underline}.journal-index{position:absolute;left:auto;right:2%;top:3%;transform:translateY(calc(100% + 8px));z-index:8}.index-entry{display:block;width:100%;text-align:left;margin:10px 0}.index-entry:disabled{opacity:.55;cursor:default}
+ .entry-two .diary-modal-card{width:min(850px,94%);max-height:94%;background:#f3dfb7}.e2-paper{background:url('assets/lesson.png') center/100% 100%;padding:25px;text-align:center;color:#422b19}.e2-choice{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px;background:#f8ebcf;border:1px solid #a98450;color:#4a301e;border-radius:5px;cursor:pointer;font:inherit}.e2-choice:hover,.e2-choice:focus-visible{outline:2px solid #b18b42}.e2-choice:disabled{cursor:default}.e2-desk{background:url('assets/scribe_desk.png') center/cover;padding:15px;border-radius:6px}.e2-fragments{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.e2-fragment{background:url('assets/clause.png') center/100% 100%;border:0;min-height:85px;padding:15px;color:#4a301e;font:inherit;cursor:pointer}.e2-fragment:disabled{opacity:.55}.e2-covenant{background:url('assets/covenant.png') center/100% 100%;padding:20px;margin:12px auto;max-width:420px;color:#4a301e}.e2-slot{border:1px dashed #a98a57;padding:7px;margin:5px;text-align:center}.e2-reveal{animation:e2appear .7s ease}@keyframes e2appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}} .e2-letter{background:url('assets/letter_open.png') center/100% 100%;padding:45px 25px;text-align:center;font-size:1.5em}.e2-portrait{float:left;width:30%;margin:0 15px 10px 0!important}.e2-clear{clear:both}
+.entry-two{padding:2%}.entry-two .diary-modal-card{width:min(680px,88%);max-height:96%;padding:14px 20px;font-size:clamp(11px,1.05vw,16px);line-height:1.25}.entry-two .diary-modal-card h3{margin:0 30px 6px 0;font-size:1.15em}.entry-two .diary-modal-card p{margin:6px 0;line-height:1.3}.entry-two .button{font-size:.85em;padding:6px 12px}.entry-two .e2-paper{padding:10px 18px}.e2-paper h2{margin:3px 0;font-size:1.5em}.e2-choice{padding:6px 10px;margin:4px 0}.e2-choice.e2-correct{background:#dce8c8;border-color:#557a42;color:#31552a}.e2-choice.e2-wrong{background:#efd4c6;border-color:#a35c4c;color:#793c30}.e2-desk{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.e2-fragments{gap:5px}.e2-fragment{min-height:48px;padding:8px;font-size:.9em}.e2-covenant{margin:0;padding:12px;max-width:none}.e2-slot{padding:4px;margin:3px}.e2-add-row{text-align:center;margin-top:8px}.e2-add-row .button{position:static;display:inline-block}.e2-guide-scene{display:flex;align-items:center;gap:16px;min-height:110px;padding:8px 14px;border-radius:6px;background:radial-gradient(ellipse at 80% 150%,#c99150 0 48%,transparent 49%),radial-gradient(ellipse at 10% 160%,#dfad68 0 58%,transparent 59%),linear-gradient(#f5e6c5,#eac98e);overflow:hidden}.entry-two .e2-guide-scene .e2-portrait{float:none;width:23%;max-height:130px;margin:0!important}.e2-guide-scene h3{flex:1}.entry-two .e2-clear{min-height:1.3em}@media(max-width:600px){.e2-desk{grid-template-columns:1fr}.entry-two .diary-modal-card{width:96%;padding:8px}}
+.entry-three{padding:2%}.entry-three .diary-modal-card{width:min(760px,94%);max-height:96%;padding:14px 22px;font:clamp(12px,1.15vw,17px)/1.35 Georgia,serif}.entry-three p{margin:8px 0;line-height:1.35}.entry-three h3{margin:0 28px 8px 0}.entry-three .button{padding:6px 12px;font-size:.85em;margin:4px}.e3-scene{background-size:cover;background-position:center;min-height:120px;padding:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:12px}.e3-scene img{max-height:130px!important}.e3-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.e3-card{background:#fff5dc;padding:12px;border:1px solid #b69562;border-radius:5px}.e3-dark{background:linear-gradient(#140d08a8,#140d08e8),url('assets/examroom.png') center/cover;color:#fff0d3;padding:18px;border-radius:6px}.e3-dark .e2-choice{background:#33251c;color:#fff0d3;border-color:#9e8053}.e3-dark .selected{outline:2px solid #e4bd76}.e3-doc{background:#f5e6bf;padding:12px;border:1px solid #b69562;margin:8px 0}.e3-coin img{height:clamp(90px,17vh,168px);border-radius:50%;cursor:zoom-in}.e3-door{background:linear-gradient(#493c2d,#201912);padding:8px;text-align:center;border-radius:6px}.e3-door img{max-height:25vh!important;cursor:pointer}.e3-knock{animation:e3knock .35s ease}@keyframes e3knock{25%,75%{transform:translateX(3px)}50%{transform:translateX(-3px)}}.e3-news{display:flex;gap:8px;flex-wrap:wrap}.e3-news button{flex:1;min-width:90px;background:#fff8e6;border:1px solid #b69562;cursor:pointer}.e3-news img{height:70px;object-fit:contain}.e3-full{max-height:55vh!important;cursor:zoom-out}.e3-source{font-size:.8em;display:block;margin:5px 0}.e3-compact{font-size:.85em;color:#70573d}.e3-evhead{font-family:'Cormorant Garamond',Georgia,serif;margin:20px 0 4px;font-size:1.15em;letter-spacing:.02em}.e3-evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}.e3-evcard{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:#3d2a17;background:#f7e8c6;border:1px solid #b69562;border-radius:6px;padding:8px;cursor:pointer;box-shadow:0 2px 6px #0000001a;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.e3-evcard:hover{transform:translateY(-2px);box-shadow:0 6px 14px #00000026;border-color:#8c6a3c}.e3-evcard.sel{background:#fdf1d4;border-color:#8c6a3c;box-shadow:inset 0 0 0 1px #8c6a3c,0 6px 14px #00000026}.e3-evcard strong{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.02em;line-height:1.15}.e3-evthumb{height:78px;display:flex;align-items:center;justify-content:center;background:#f0e2c3;border:1px solid #cbb386;border-radius:4px;overflow:hidden}.e3-evthumb img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}.e3-evkicker{font-size:.7em;letter-spacing:.07em;text-transform:uppercase;color:#8a5a25}.e3-evview{margin-top:2px}.e3-evbody{background:#fff5dc;border:1px solid #b69562;border-left:3px solid #b98b45;border-radius:5px;padding:12px 14px;animation:e3evfade .4s ease both}.e3-evphoto{display:block;margin:0 auto 10px;max-width:100%;max-height:34vh;width:auto;height:auto;object-fit:contain;background:#efe3c8;border:1px solid #c9b48b;border-radius:4px}.e3-warn{background:#f6e7c9;border:1px solid #b98b45;border-left:3px solid #8f4a2a;border-radius:4px;padding:8px 10px;font-size:.86em;color:#6b3b21}.e3-evintro{font-style:italic;color:#5c452c;font-size:.92em}.e3-excerpts{display:flex;flex-direction:column;gap:8px;margin:10px 0}.e3-excerpts blockquote{margin:0;padding:9px 12px;background:#efe0bd;border-left:3px solid #8f4a2a;border-radius:0 4px 4px 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1em;line-height:1.45;color:#3a2817}.e3-note{display:block;font-size:.76em;color:#7a6247;margin:6px 0}.e3-question{font-style:italic;color:#6b4a22;padding-top:8px;border-top:1px dashed #c9b48b}.e3-closing{margin:16px 0 4px;padding:12px 14px;border:1px solid #c9b48b;border-radius:6px;background:linear-gradient(#fdf2d8,#f5e6c2)}.e3-closing p{margin:6px 0}@keyframes e3evfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(max-width:600px){.e3-evidence{grid-template-columns:1fr}.e3-evthumb{height:110px}}@media(max-width:600px){.e3-grid{grid-template-columns:1fr}.entry-three .diary-modal-card{padding:10px}} 
+.diary-modal.cinema3{padding:0;background:#17100b;animation:c3fade .65s ease}.cinema3 .diary-modal-card{width:100%;height:100%;max-height:100%;border:0;border-radius:0;padding:0;background:#17100b;color:#fff1d6;overflow:auto;box-sizing:border-box}.cinema3 #diaryModalTitle{position:absolute;top:3%;left:4%;z-index:3;font-size:clamp(16px,2vw,25px);text-shadow:0 2px 8px #000}.cinema3 .diary-close{z-index:5;position:absolute;right:2%;top:2%}.cinema3 #diaryModalBody{min-height:100%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:8% 5% 3%;box-sizing:border-box;isolation:isolate}.c3bg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;animation:c3zoom 2s ease-out both}.c3shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 15%,#130d0788 55%,#130d07ed 100%);pointer-events:none}.cinema3 .e3-card{background:#21170ee8;color:#fff1d6;border-color:#b69562}.cinema3 a{color:#f4d49a}.cinema3 .e3-scene,.cinema3 .e3-dark,.cinema3 .e3-door{background:none!important;padding:0;min-height:0}.cinema3 .e3-scene{justify-content:space-evenly;min-height:28vh}.cinema3 .e3-scene img{max-height:17vh!important;filter:drop-shadow(0 5px 7px #0008)}.cinema3 .e3-dark{max-width:680px;width:100%;margin:auto;box-sizing:border-box}.cinema3 .e2-choice{font-size:clamp(13px,1.3vw,18px);padding:10px 14px;margin:5px 0;background:#20170dd9}.cinema3 .e3-door img{display:none}.cinema3 .e3-door{min-height:30vh;display:flex;align-items:flex-end;justify-content:center}.cinema3 .e3-news button{color:#392819}.cinema3 .e3-full{max-height:48vh!important}.c3portal{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:radial-gradient(circle,#d4cbb4,#3d3a37 55%,#100e0b);animation:c3portal 3s forwards;pointer-events:none}.c3portal img{width:24%;max-height:none!important;animation:c3compass 3s forwards}.c3fog{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#eee9d9aa,transparent 60%),radial-gradient(ellipse at 65% 60%,#fff9,transparent 55%);filter:blur(20px);animation:c3fog 3s forwards}.c3doc{max-height:60vh;overflow:auto;background:#fff;color:#222;padding:10px}.c3doc img{width:100%;max-height:none!important;cursor:zoom-in}.c3doc.zoom img{width:170%;max-width:none;cursor:zoom-out}@keyframes c3fade{from{opacity:0}to{opacity:1}}@keyframes c3zoom{from{transform:scale(1.06);opacity:.3}to{transform:scale(1);opacity:1}}@keyframes c3portal{0%,65%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes c3compass{0%{transform:scale(.65)}65%,100%{transform:scale(4);opacity:.2}}@keyframes c3fog{from{opacity:.2;transform:scale(.8)}65%{opacity:1;transform:scale(1.5)}to{opacity:0}}@media(prefers-reduced-motion:reduce){.cinema3,.c3bg,.c3portal,.c3portal img,.c3fog{animation-duration:.01s!important}}
+
+/* V17: examination only */
+.exam17 #diaryModalTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.exam17 #diaryModalBody{justify-content:center;align-items:center;padding:4% 7%;overflow:hidden}
+.exam17 .c3bg{animation:exam17zoom 9s ease-out both}.exam17 .c3shade{background:radial-gradient(ellipse at center,#120d09a8 0%,#100b08d9 75%)}
+.exam17-scene{width:min(100%,780px);text-align:center;margin:auto;color:#f5e7ce;position:relative}.exam17-kicker{font-size:clamp(10px,1vw,14px);letter-spacing:.24em;color:#d5b77e;margin-bottom:1em}.exam17 .exam17-premise{max-width:600px;margin:0 auto 1.2em;font-style:italic;font-size:clamp(13px,1.35vw,19px);line-height:1.5}.exam17-question{font-size:clamp(22px,3vw,42px);font-weight:normal;line-height:1.2;margin:0 auto .7em;text-shadow:0 2px 10px #000}.exam17-options{display:grid;gap:8px;max-width:610px;margin:auto}.exam17-choice{font:inherit;font-size:clamp(13px,1.35vw,19px);text-align:center;color:#f5e7ce;background:#1a130edb;border:1px solid #a98b5c;border-radius:4px;padding:12px 18px;cursor:pointer}.exam17-choice:hover,.exam17-choice:focus-visible{background:#483522;outline:2px solid #e0bd79}.exam17-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}.exam17 .exam17-actions .button{width:auto;padding:9px 20px;margin:0}.exam17-source{font-size:clamp(10px,.9vw,13px);color:#c9b79c;margin-top:16px}.exam17 .exam17-detail{font-size:clamp(16px,1.7vw,24px);line-height:1.55;max-width:650px;margin:1em auto}.exam17 .exam17-reflection{font-size:clamp(16px,1.7vw,24px);font-style:italic;color:#e6c78f;max-width:650px;margin:1.3em auto}.exam17-qualification{color:#c9b79c;font-size:12px}.exam17-intro .exam17-premise{animation:exam17reveal 1s both}.exam17-intro .exam17-question{animation:exam17reveal 1s 1s both}.exam17-intro .exam17-options{animation:exam17reveal .8s 2s both}.exam17-outcome{animation:exam17reveal 1.1s both}.exam17-outcome .exam17-reflection{animation:exam17reveal 1s .8s both}@keyframes exam17reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes exam17zoom{from{transform:scale(1)}to{transform:scale(1.12)}}@media(max-height:650px){.exam17 #diaryModalBody{padding:3% 7%;overflow:visible}.exam17-choice{padding:7px 12px}.exam17-actions{margin-top:10px}.exam17-source{margin-top:8px}}@media(prefers-reduced-motion:reduce){.exam17 *, .exam17 .c3bg{animation-duration:.01s!important;animation-delay:0s!important}}
+</style><style>.cinema4{padding:0!important;background:#100b07!important}.cinema4 .diary-modal-card{width:100%;height:100%;max-height:100%;padding:0;border:0;border-radius:0;background:#17100b;color:#fff1d6;overflow:hidden}.cinema4 #diaryModalTitle{display:none}.cinema4 #diaryModalBody{height:100%;width:100%;padding:0;display:block;max-height:none;overflow:auto}.e4scene{position:relative;min-height:100%;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;box-sizing:border-box;padding:4%;animation:e4fade .65s ease}.e4scene:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,#160e09dd);pointer-events:none}.e4scene>*{position:relative}.e4panel{background:#21160fed;border:1px solid #c7a369;border-radius:12px;padding:20px;width:min(850px,90%);text-align:center;max-height:85vh;overflow:auto;box-sizing:border-box}.e4panel p{font-size:clamp(14px,1.4vw,19px);line-height:1.45}.e4panel img{max-height:34vh;max-width:90%;object-fit:contain}.e4panel a{color:#f6d49a}.e4hot{position:absolute!important;background:#20150cbd;color:#ffe5a9;border:1px solid #e8c77d;border-radius:20px;padding:8px 13px;transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 0 15px #f5cb6a77}.e4row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.e4row button{margin:4px}.e4piece{background:#332419;border:1px solid #a8844e;color:#ffe5ae;border-radius:8px;padding:8px;cursor:pointer}.e4piece img{height:90px;width:70px;object-fit:contain;display:block;margin:auto}.e4piece:hover img{transform:translateY(-8px);transition:.3s}.e4dial{width:130px;height:130px;border:2px solid #c9a66a;border-radius:50%;position:relative;margin:12px auto;background:#2b2016}.e4needle{position:absolute;left:calc(50% - 5px);top:10%;width:10px;height:80%;background:linear-gradient(#f4d08a 50%,#8e6540 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform-origin:center}.e4glow{filter:drop-shadow(0 0 18px gold);animation:e4pulse 1s infinite alternate}.e4map{position:relative;max-width:650px;margin:auto}.e4map img{width:100%;max-height:none}.e4map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}@keyframes e4fade{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}@keyframes e4pulse{to{filter:drop-shadow(0 0 35px gold);transform:translateX(2px)}}@media(prefers-reduced-motion:reduce){.e4scene,.e4glow{animation:none}}</style><style>.v20coin{background:none;border:0;color:inherit;cursor:pointer;width:30%;display:grid;justify-items:center;gap:8px}.v20coin img{width:100%;height:clamp(90px,22vh,220px);object-fit:contain;animation:v20float 3s ease-in-out infinite}.v20coin:hover img{filter:drop-shadow(0 0 10px gold)}@keyframes v20float{50%{transform:translateY(-5px)}}.v20chess{width:min(92%,950px)!important;display:grid;justify-items:center}.v20board{position:relative;width:min(48vh,85vw);aspect-ratio:1;background:conic-gradient(#c9ae80 25%,#493a2d 0 50%,#c9ae80 0 75%,#493a2d 0) 0 0/25% 25%;border:6px solid #76502e}.v20piece{position:absolute;width:12.5%;height:12.5%;padding:0;border:0;background:transparent;cursor:pointer;transition:left .65s,top .65s}.v20piece img{width:100%;height:100%;object-fit:contain}.v20answer{min-height:90px}.v20mapfield{position:relative;width:min(720px,85vw);height: min(40vh,320px);background:linear-gradient(135deg,#c8b185,#e7d6ad);border:2px solid #b08a50}.v20mapfield svg{position:absolute;inset:0;width:100%;height:100%}.v20mark{position:absolute;transform:translate(-50%,-100%);color:#39281b;font-weight:bold;text-shadow:0 1px #fff3d0}.v20controls{display:flex;flex-wrap:wrap;justify-content:center;gap:15px}.v20controls label{display:grid;gap:5px}.v20controls input{accent-color:#c69a4d}.v20art img{height:min(45vh,390px);width:40%;object-fit:contain}.v20flash{display:none}.v20playing .v20art img:first-child{animation:v20diagram 8s both}.v20playing .v20art img:nth-child(2){animation:v20compass 8s both}.v20playing .v20flash{display:block;position:absolute;inset:0;margin:auto;width:80%;height:80%;object-fit:contain;pointer-events:none;animation:v20flash 8s both}.v20done .v20art img{filter:drop-shadow(0 0 12px #e9bd45)}@keyframes v20compass{0%{transform:translateX(0)}10%{transform:translateX(-5px) rotate(4deg)}20%{transform:translateX(5px) rotate(-4deg)}45%,100%{transform:translateX(-35%);filter:drop-shadow(0 0 24px gold)}}@keyframes v20diagram{0%,20%{filter:none}50%,100%{filter:drop-shadow(0 0 28px gold);transform:scale(1.08)}}@keyframes v20flash{0%,65%,100%{opacity:0}78%,88%{opacity:1}}@media(prefers-reduced-motion:reduce){.v20coin img,.v20playing img{animation:none!important}.v20piece{transition:none}}</style><style>
+.e4scene.v21center{justify-content:center;padding:2%;height:100%;overflow:auto}.v21center .e4panel{max-height:94vh}.v20chess{width:min(96%,1100px)!important}.v21chesslayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;width:100%}.v20board{width:min(55vh,100%);margin:auto;box-shadow:0 8px 25px #0008}.v20piece{margin:0!important;min-width:0;min-height:0;outline:1px solid #eac77b88;border-radius:4px}.v20piece img{max-width:100%;max-height:100%;height:100%;width:100%;filter:drop-shadow(2px 3px 2px #0009)}.v20answer{text-align:left;line-height:1.5}.v20map{width:min(95%,950px)}.v20mapfield{width:min(100%,760px);height:auto;aspect-ratio:1089/613;background:url('assets/map4.png') center/100% 100%;margin:auto}.v20mark{font-size:clamp(11px,1.2vw,17px);background:#f2d9a6e8;padding:2px 5px;border-radius:4px;z-index:2}.v21needle{position:absolute;width:40px;height:32px;padding:0!important;margin:0!important;background:#51361c;color:#ffdf86;border:1px solid #ffdf86;border-radius:50%;touch-action:none;cursor:grab;z-index:3;font-size:23px}.v20mapfield svg{pointer-events:none}.v20final{position:relative;width:min(95%,950px);overflow:hidden}.v20final .v20art{position:relative;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;min-height:40vh}.v20final .v20art img{width:40%;height:40vh;max-height:40vh}.v20final .v20flash{display:none!important}.v20final.v20playing .v20flash:not([hidden]){display:block!important;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;background:#1c120c;z-index:10;animation:v21memory 6.5s both}.v20playing .v20art img:first-child{animation:v21diagram 6.5s both}.v20playing .v20art img:nth-child(2){animation:v21compass 6.5s both}@keyframes v21memory{0%,48%{opacity:0}65%,84%{opacity:1}100%{opacity:0}}@keyframes v21diagram{0%,20%{filter:none}45%,100%{filter:drop-shadow(0 0 24px gold)}}@keyframes v21compass{0%{transform:translateX(0)}12%{transform:translateX(-4px) rotate(4deg)}24%{transform:translateX(4px) rotate(-4deg)}48%,80%{transform:translateX(-35%);filter:drop-shadow(0 0 24px gold)}100%{transform:translateX(0)}}@media(max-width:650px){.v21chesslayout{grid-template-columns:1fr;gap:8px}.v20board{width:min(38vh,100%)}.v20answer{min-height:0}.v20final .v20art img{height:30vh}}@media(prefers-reduced-motion:reduce){.v20playing .v20flash{animation:none!important}}
+</style><style>.e5scene{position:relative;width:100%;min-height:85vh;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}.e5box{background:rgba(35,25,18,.94);color:#f5e5c7;border:1px solid #b99a60;border-radius:12px;padding:20px;width:min(720px,90%);max-height:78vh;overflow:auto;text-align:center;z-index:2}.e5box a{color:#f2d18c;display:inline-block;margin:8px}.e5hot{position:absolute;transform:translate(-50%,-50%);background:#382719df;color:#ffe4a6;border:1px solid #e9c47a;border-radius:24px;padding:10px 18px;cursor:pointer;z-index:1}.e5bar{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#2b2119e8;color:#fff0d0;padding:12px;border-radius:10px;text-align:center;width:min(750px,90%)}.e5bar .button,.e5box .button{margin:5px}.e5route{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0}.e5route span{animation:e5appear .6s both;background:#72583a;padding:7px;border-radius:5px}@keyframes e5appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.e5puzzle{position:relative;width:min(950px,95%);height:65vh;min-height:360px}.e5piece,.e5slot{position:absolute;width:17%;height:24%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px dashed #795c37;border-radius:8px;color:#4b301a;background:#ead9b9b0;cursor:pointer}.e5piece img,.e5slot img{max-width:95%!important;max-height:75%!important;object-fit:contain}.e5piece{touch-action:none}.e5slot{background:#ead9b955}.e5diagram{position:absolute;left:38%;top:12%;width:24%;height:67%;object-fit:contain;cursor:pointer}.e5tile{max-height:53vh!important;animation:e5reveal 5s both;object-fit:contain}@keyframes e5reveal{0%{opacity:0;filter:brightness(3) saturate(0);transform:scale(.85)}55%{opacity:1;filter:brightness(1.7) saturate(.5)}100%{opacity:1;filter:none;transform:none}}.e5end{position:absolute;inset:0;z-index:35;background:#21170f url('assets/desk.png') center/cover;display:flex;align-items:center;justify-content:center;animation:e5appear 1.5s both}.e5farewell{background:#ead9b3;color:#503b26;padding:55px 45px;max-width:650px;width:75%;text-align:center;border:2px solid #b49461;box-shadow:0 15px 60px #0008;font:italic 26px Georgia;animation:e5appear 2s both}.e5closing{animation:e5close 1.5s both}@keyframes e5close{to{opacity:0;transform:scaleX(.05)}}
+</style><style>
+.e5scene{height:100%;min-height:100%;background-size:cover;overflow:hidden}.e5scene:has(.e5box) .e5hot,.e5scene:has(.e5box) .e5bar,.e5scene:has(.e5box) .e5board{visibility:hidden}.e5box{position:relative;z-index:8;max-height:90%;width:min(850px,92%);box-sizing:border-box}.e5bar{z-index:3;bottom:1%;padding:6px 14px;width:auto;max-width:90%}.e5bar p{margin:5px}.e5bar .button{padding:7px 14px}.e5hot{z-index:4}.e5doc{position:relative;width:100%;margin:8px auto}.e5doc img{display:block;width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;margin:0!important}.e5annotation{position:absolute;border:2px solid #bd8c26;background:#f4cf5340;color:#573a00;text-align:left;font-weight:bold;cursor:pointer}.e5annotation.done{border-color:#507b42;background:#a7d18b40}.e5board{position:absolute;inset:3% 5% 15%;display:grid;grid-template-columns:1fr 1.5fr 1fr;grid-template-rows:1fr 1fr .8fr;gap:3%;align-items:center;justify-items:center}.e5center{grid-area:1/2/3/3;height:100%;width:100%;background:none;border:0;cursor:pointer}.e5center img{height:100%;max-height:100%!important;max-width:100%!important;object-fit:contain}.e5target{width:80%;height:85%;border:1px dashed #89643b;background:#f4e4bf66;color:#51371c;border-radius:8px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;gap:4px;cursor:pointer}.target0{grid-area:1/1}.target1{grid-area:1/3}.target2{grid-area:2/1}.target3{grid-area:2/3}.e5target img{max-width:43%!important;max-height:70%!important;object-fit:contain}.e5target small{width:100%}.e5tray{grid-area:3/1/4/4;display:flex;gap:2%;width:85%;height:100%;justify-content:center;align-items:center}.e5artifact{width:18%;height:100%;display:flex;align-items:center;justify-content:center;gap:2px;background:#e9d5a566;border:1px solid #a17c49;border-radius:6px;cursor:grab}.e5artifact img{max-width:90%!important;max-height:90%!important;object-fit:contain}.e5artifact:has(img+img) img{max-width:47%!important}.e5artifact.selected{outline:3px solid #e4ad42}.e5artifact.used{opacity:.18}.e5artifact:disabled{cursor:default;opacity:.4}.e5memory{display:flex;justify-content:center;gap:10px}.e5memory img{max-width:78%!important;max-height:44vh!important;object-fit:contain}
+/* Final puzzle: the empty centre, then the compass moment. */
+.e5center{border:1px dashed #a8844e40;border-radius:10px;transition:border-color 1.2s ease,box-shadow 1.6s ease}
+.e5scene.e5dim:before{content:'';position:absolute;inset:0;background:#0a0704;opacity:.4;pointer-events:none;animation:e5dim 1.8s ease both}
+@keyframes e5dim{from{opacity:0}to{opacity:.4}}
+.e5board.armed .e5target,.e5board.armed .e5artifact:not(.e5compass):not(.used){opacity:.3;transition:opacity 1.4s ease}
+.e5board.armed .e5center{border:1px dashed #ffd98a;box-shadow:0 0 0 1px #e9c47a55,0 0 46px 12px #e9c47a55,inset 0 0 60px #e9c47a33;animation:e5centre 3.4s ease-in-out infinite}
+@keyframes e5centre{0%,100%{box-shadow:0 0 0 1px #e9c47a44,0 0 34px 8px #e9c47a44,inset 0 0 44px #e9c47a22}50%{box-shadow:0 0 0 1px #ffd98a99,0 0 58px 16px #e9c47a77,inset 0 0 70px #e9c47a44}}
+.e5board.armed .e5compass{box-shadow:0 0 24px 6px #e9c47a66,0 0 0 1px #ffd98a;animation:e5wake 2.8s ease-in-out infinite}
+@keyframes e5wake{0%,100%{filter:drop-shadow(0 0 6px #e9c47a88)}50%{filter:drop-shadow(0 0 18px #ffd98a)}}
+.e5prompt{font-size:clamp(16px,1.9vw,26px)!important;color:#ffe0a0!important;letter-spacing:.04em;animation:e5prompt 3s ease-in-out infinite}
+@keyframes e5prompt{0%,100%{opacity:.82}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.e5board.armed .e5center,.e5board.armed .e5compass,.e5prompt,.e5scene.e5dim:before{animation:none}}
+/* ===== Final reveal: cinematic stage ===== */
+.e5transform{background:transparent}
+.e5cine-veil{position:absolute;inset:0;background:#080503;opacity:0;transition:opacity 2.6s ease;z-index:0}
+.e5transform.dim .e5cine-veil{opacity:.88}
+.e5cine-halo{position:absolute;left:50%;top:50%;translate:-50% -50%;width:70vh;height:70vh;border-radius:50%;background:radial-gradient(circle,#ffd98a55 0%,#e9c47a22 35%,transparent 70%);opacity:0;z-index:1;transition:opacity 2.6s ease,scale 4s ease;scale:.7}
+.e5transform.show .e5cine-halo{opacity:.45;scale:.9}
+.e5transform.surge .e5cine-halo{opacity:1;scale:1.3}
+.e5cine-compass{position:absolute;left:50%;top:50%;translate:-50% -50%;scale:1;width:min(26vh,22vw);z-index:2;opacity:0;transition:opacity 1.8s ease,filter 1.8s ease,scale 3.6s ease;filter:drop-shadow(0 0 10px #e9c47a55)}
+.e5transform.show .e5cine-compass{opacity:1}
+.e5transform.surge .e5cine-compass{scale:1.16;filter:drop-shadow(0 0 38px #ffd98a)}
+.e5cine-compass.wake{animation:e5vibe .13s linear infinite alternate}
+@keyframes e5vibe{from{transform:translateX(-1px) rotate(-.4deg)}to{transform:translateX(1px) rotate(.4deg)}}
+.e5src{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#ffe9b8;box-shadow:0 0 18px 4px #ffd98a;opacity:.7;z-index:3;animation:e5srcpulse 2.2s ease-in-out infinite}
+@keyframes e5srcpulse{0%,100%{opacity:.55;scale:.85}50%{opacity:1;scale:1.25}}
+.e5stream{position:absolute;height:3px;transform-origin:0 50%;pointer-events:none;z-index:3}
+.e5stream:before{content:'';display:block;width:100%;height:100%;transform-origin:0 50%;border-radius:2px;background:linear-gradient(90deg,#ffd98a00,#ffe4a6 42%,#fff6da);box-shadow:0 0 16px #ffd98a;animation:e5stream 1.35s cubic-bezier(.35,0,.65,1) forwards}
+@keyframes e5stream{0%{transform:scaleX(0);opacity:0}18%{opacity:1}75%{opacity:.85}100%{transform:scaleX(1);opacity:0}}
+.e5cine-spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9b8;box-shadow:0 0 10px #ffd98a;opacity:0;z-index:4;pointer-events:none;animation:e5spark 3s ease-out forwards}
+@keyframes e5spark{0%{opacity:0;transform:translateY(0) scale(.6)}22%{opacity:1}100%{opacity:0;transform:translateY(-24vh) scale(1.1)}}
+.e5cine-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff8e0 0%,#f6d98f 36%,#0000 72%);opacity:0;pointer-events:none;z-index:5}
+.e5cine-flash.on{animation:e5flash 1s ease-out both}
+@keyframes e5flash{0%{opacity:0}14%{opacity:.95}100%{opacity:0}}
+.e5cine-tile{position:absolute;left:50%;top:50%;translate:-50% -50%;scale:1.16;width:min(70vh,56vw);z-index:1;opacity:0;filter:brightness(.35) saturate(.7);transition:opacity 3.6s ease,scale 5s cubic-bezier(.2,.7,.3,1),filter 3.6s ease}
+.e5transform.tiled .e5cine-tile{opacity:1;scale:1;filter:brightness(1) saturate(1)}
+.e5box.e5fin{animation:e5fin 1.5s ease both}
+@keyframes e5fin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.e5cine-compass.wake,.e5cine-spark,.e5src{animation:none}}.e5transform{position:absolute;inset:0;background:#1e140e;z-index:9;display:grid;place-items:center}.e5transform img{grid-area:1/1;max-height:75vh!important;max-width:85%!important;object-fit:contain}.beforetile{animation:beforetile 6s both}.spincomp{width:12%;animation:spincomp 4s both}.aftertile{animation:aftertile 6s both}@keyframes beforetile{0%,35%{opacity:1}65%,100%{opacity:0}}@keyframes spincomp{0%{opacity:1;transform:translateY(35vh)}70%{opacity:1;transform:rotate(720deg);filter:drop-shadow(0 0 30px gold)}100%{opacity:0;transform:rotate(900deg)}}@keyframes aftertile{0%,45%{opacity:0;filter:brightness(3)}80%,100%{opacity:1;filter:brightness(1)}}.e5end{flex-direction:column;gap:20px}.e5farewell{background:radial-gradient(ellipse,#f5e6c3 30%,#d3ad73 100%);border:1px solid #987448;box-shadow:inset 0 0 30px #9c713c66,0 15px 60px #0008}.e5endnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.e5route span{background:transparent;border-bottom:1px solid #b99a60;border-radius:0}.e5route{gap:5px}
+</style>
+<style>
+/* FINAL POLISH — overrides only, nothing above is removed. */
+/* The new Abbasid artwork sits smaller inside its 1600x900 canvas than the
+   Fatimid artwork. Scale only the Abbasid image so both coins read the same
+   size, with no stretching of either image. */
+.e3-coin img[src*="abbas_"],.v20coin img[src*="abbas_"]{transform:scale(1.365);transform-origin:center}
+/* The Umayyad file is a tight crop of the coin, so it needs a smaller box in the
+   three-coin row to read at the same size as the Abbasid and Fatimid coins. */
+.v20coin img[src*="um_"]{height:clamp(38px,9.2vh,92px)}
+/* ===== ENTRY 5 — the denied pilgrimage and the four congregations ===== */
+.e5ov{position:absolute;inset:0;z-index:12;background:#070504e0;display:flex;align-items:center;justify-content:center;padding:3%;animation:e5ovIn .45s ease both}
+@keyframes e5ovIn{from{opacity:0}to{opacity:1}}
+.e5ov-card{background:#1b120c;border:1px solid #b99a60;border-radius:10px;width:min(900px,94%);max-height:94%;display:flex;flex-direction:column;overflow:hidden;text-align:center;color:#f5e5c7;box-shadow:0 20px 60px #000b}
+.e5ov-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid #3d2e20}
+.e5ov-head h3{margin:0;font-size:clamp(13px,1.3vw,18px);color:#f3e3c4}
+.e5ov-x{background:none;border:0;color:#e6c68d;font-size:22px;line-height:1;cursor:pointer;padding:0 6px}
+.e5ov-x:hover{color:#ffd98a}
+.e5ov-body{padding:12px 16px 16px;overflow:auto}
+.e5ov-hint{font-size:clamp(10px,1vw,13px);color:#c9b590;margin:0 0 8px}
+.e5doc img{cursor:zoom-in}
+.e5doc.zoom{width:160%;max-width:none;margin-left:-30%}
+.e5doc.zoom img{cursor:zoom-out}
+.e5opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0 6px}
+.e5opts .button{width:auto;background:#2a1d12e6;border:1px solid #d9b267;color:#ffe4a6;box-shadow:0 0 12px #e9c47a33;padding:8px 16px}
+.e5opts .button:hover{background:#3a2818;border-color:#f0cf8e;color:#fff3d4}
+.e5explain{font-size:clamp(11px,1.1vw,14px);line-height:1.5;color:#e8d9bd;margin:4px auto 2px;max-width:720px}
+.e5closeline{font-style:italic;color:#f3d9a2;margin:8px 0 4px}
+.e5film-frame{width:min(900px,92%);aspect-ratio:16/9;background:#000;border:1px solid #3a2f24;box-shadow:0 18px 50px #000a}
+.e5film-frame iframe{width:100%;height:100%;border:0;display:block}
+.e5film-meta{font-size:clamp(10px,1vw,13px);letter-spacing:.18em;text-transform:uppercase;color:#c9a86f;margin:0}
+.e5film-title{font-size:clamp(14px,1.5vw,20px);color:#f3e3c4;margin:0;max-width:900px}
+.e5film-row a{color:#f2d18c;font-size:clamp(11px,1.1vw,14px)}
+.e5film-caption{font-size:clamp(11px,1.1vw,14px);color:#d8c6a4;margin:0;max-width:820px;line-height:1.45}
+.e5film-note{font-size:clamp(10px,1vw,12px);color:#9d8a6c;margin:0}
+.e5ov-body .button{width:auto;padding:8px 18px;margin-top:6px}
+.e5cong{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 16px}
+.e5cong strong{font-weight:normal}
+.e5cong small{font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:#e6c68d}
+.e5cong:not(.done){box-shadow:0 0 0 1px #e9c47a55,0 0 14px #e9c47a44;animation:e5glow 3.6s ease-in-out infinite}
+.e5cong.done{border-color:#a9c07a;box-shadow:0 0 18px 4px #f4d58a66}
+.e5cong.done small{color:#bcd39a}
+@keyframes e5glow{0%,100%{box-shadow:0 0 0 1px #e9c47a44,0 0 10px #e9c47a33}50%{box-shadow:0 0 0 1px #ffe0a0bb,0 0 22px #e9c47a77}}
+@media(prefers-reduced-motion:reduce){.e5cong{animation:none}.e5ov{animation:none}}
+/* Keep the three coin names on one line, whatever the height of each coin file. */
+.v20coin{grid-template-rows:1fr auto}
+.v20coin img{align-self:center;justify-self:center}
+
+
+/* Interaction links: a small gold magnifier icon and a soft pulsing glow. */
+.inline-ref{display:inline-flex;align-items:center;gap:.34em;padding:.16em .45em .16em .34em;background:#f0d9a6;border-color:#b8913f;box-shadow:0 0 7px #d8a54c55;animation:refGlow 3.2s ease-in-out infinite}
+.inline-ref::before{content:"";width:.8em;height:.8em;flex:0 0 auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23684510' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.2'/%3E%3Cpath d='M14.8 14.8 21 21'/%3E%3C/svg%3E") center/contain no-repeat}
+.inline-ref:hover{background:#fbe8b4;box-shadow:0 0 12px #e0b05599}
+.inline-ref.visited{animation:none;box-shadow:none}
+@keyframes refGlow{0%,100%{box-shadow:0 0 5px #d8a54c44}50%{box-shadow:0 0 10px #dfa94a88}}
+
+/* Introduction collages: give the page its full area and use the 3:4 shape of
+   the collage files, so each collage shows whole and as large as the page allows. */
+.diary-left:has(.intro-page){left:10%;top:6%;width:36.8%;height:87.23%;overflow:hidden}
+.diary-left:has(.intro-page) .intro-page img{display:block;object-fit:contain;object-position:center}
+
+/* The moving leaf carries the real page texture from the diary artwork, so it
+   looks like the paper of the book instead of a blank card. The background is
+   aligned to the stage, so the leaf matches the page exactly at 0 degrees. */
+.flip-sheet{--fx:77.05%;--fs:calc(100% / .39)}
+.flip-sheet.turning-back{--fx:14.52%;--fs:calc(100% / .38)}
+.flip-face{background-image:url('assets/diary.png');background-repeat:no-repeat;background-position:var(--fx) 50%;background-size:var(--fs) auto;box-shadow:-7px 0 18px #4b2e1b66}
+.flip-face.backface{box-shadow:7px 0 18px #4b2e1b66}
+
+/* Paper turn: lift near the spine, turn through the middle, then settle. */
+/* The turning leaf is the right-hand page itself, pivoting on the spine.
+   Speed rises gently, holds through the middle, then settles. No lift. */
+.flip-sheet{left:47%;top:5%;width:39%;height:90%}
+.flip-sheet.turning-back{left:9%;width:38%}
+@keyframes flipbook{
+ 0%{transform:perspective(2400px) rotateY(0deg)}
+ 8%{transform:perspective(2400px) rotateY(-5deg)}
+ 45%{transform:perspective(2400px) rotateY(-87deg)}
+ 82%{transform:perspective(2400px) rotateY(-173deg)}
+ 100%{transform:perspective(2400px) rotateY(-180deg)}}
+@keyframes flipback{
+ 0%{transform:perspective(2400px) rotateY(0deg)}
+ 8%{transform:perspective(2400px) rotateY(5deg)}
+ 45%{transform:perspective(2400px) rotateY(87deg)}
+ 82%{transform:perspective(2400px) rotateY(173deg)}
+ 100%{transform:perspective(2400px) rotateY(180deg)}}
+.flip-sheet.turning,.flip-sheet.turning-back{animation-timing-function:linear;will-change:transform}
+
+/* Text printed on the turning leaf, placed where the page text sits, so the
+   words turn with the paper instead of vanishing. */
+.flip-copy{position:absolute;overflow:hidden;color:#4b301e;font-family:Georgia,serif;font-size:clamp(12px,1.43vw,21px);line-height:1.58;text-align:left}
+.flip-sheet .flip-copy{left:11.54%;top:12.22%;width:71.79%;height:70%;padding-right:9px}
+.flip-sheet.turning-back .flip-copy{left:21.05%;top:12.22%;width:73.68%;height:70%}
+.flip-copy h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.35em;margin-top:0}
+.flip-copy p{margin:.72em 0}
+
+/* Soft curl shading that sweeps across the leaf during the turn. */
+.flip-face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(90deg,#2a180b00 40%,#2a180b5c 100%)}
+.flip-face.backface::after{background:linear-gradient(90deg,#2a180b5c 0%,#2a180b00 60%)}
+.flip-sheet.turning .flip-face::after{animation:flipCurl 1.05s linear forwards}
+@keyframes flipCurl{0%{opacity:.1}45%{opacity:.5}82%{opacity:.24}100%{opacity:0}}
+
+@media(prefers-reduced-motion:reduce){.inline-ref{animation:none}}
+</style><style>
+/* Closed doors · documentary evidence readability inside the dark cinematic card */
+/* Farewell parchment: the closing quotation, one sentence at a time. */
+.e5faq{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(16px,3vh,38px) clamp(18px,5%,60px);gap:0}
+.e5faq-q{margin:0;max-width:34ch;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(17px,2.1vw,27px);line-height:1.72;color:#422b17}
+.e5faq-q p{margin:0 0 .6em;opacity:0;animation:e5faqline 1.6s ease forwards;animation-delay:var(--d,0s)}
+.e5faq-q p:last-child{margin-bottom:0}
+.e5faq-credit{display:flex;flex-direction:column;gap:2px;margin-top:1.5em;font-family:'Cormorant Garamond',Georgia,serif;color:#6b4a22;opacity:0;animation:e5faqline 1.4s ease forwards;animation-delay:6.7s}
+.e5faq-credit span{font-size:clamp(13px,1.4vw,18px);letter-spacing:.02em}
+.e5faq-credit em{font-style:italic;font-size:clamp(12px,1.25vw,16px);opacity:.88}
+.e5faq-end{margin-top:1.3em;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:#7a5b36;opacity:0;animation:e5faqline 1.2s ease forwards;animation-delay:7.9s}
+@keyframes e5faqline{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.e5faq-q p,.e5faq-credit,.e5faq-end{animation:none;opacity:1}}
+
+.e3-evbody,.e3-closing{color:#3d2a17}
+.e3-evbody .e3-source{color:#7d4a12!important}
+</style>
+<style>
+/* ===== FINAL PASS — page turn, cover seating, page margins, side tabs ===== */
+
+/* Page turn: the leaf dissolves as the next spread settles underneath, while a soft
+   shadow crosses the book. No 3D rotation, so the paper never becomes a card. */
+.flip-sheet.turning,.flip-sheet.turning-back{animation:leafDissolve .5s cubic-bezier(.33,.05,.28,1) forwards;transform:none;pointer-events:none}
+@keyframes leafDissolve{0%{opacity:1;filter:brightness(1)}55%{opacity:.52;filter:brightness(1.05)}100%{opacity:0;filter:brightness(1.08)}}
+.flip-sheet .flip-face{box-shadow:none}
+.flip-sheet .flip-face::after{animation:none!important;opacity:.16}
+@keyframes spreadSettle{from{opacity:.5}to{opacity:1}}
+.stage.diary .diary-left,.stage.diary .journal-text{animation:spreadSettle .42s ease both}
+.page-sweep{position:absolute;top:8%;height:82%;left:50%;width:12%;z-index:6;pointer-events:none;opacity:0;background:linear-gradient(90deg,#1b0f0700 0%,#1b0f0747 50%,#1b0f0700 100%);filter:blur(10px)}
+.stage:has(.flip-sheet.turning) .page-sweep{animation:sweepRight .54s cubic-bezier(.35,.02,.3,1) forwards}
+.stage:has(.flip-sheet.turning-back) .page-sweep{animation:sweepLeft .54s cubic-bezier(.35,.02,.3,1) forwards}
+@keyframes sweepRight{0%{opacity:0;transform:translateX(0)}20%{opacity:.42}72%{opacity:.34}100%{opacity:0;transform:translateX(260%)}}
+@keyframes sweepLeft{0%{opacity:0;transform:translateX(0)}20%{opacity:.42}72%{opacity:.34}100%{opacity:0;transform:translateX(-260%)}}
+@media (prefers-reduced-motion:reduce){.flip-sheet.turning,.flip-sheet.turning-back,.page-sweep,.stage.diary .diary-left,.stage.diary .journal-text{animation-duration:.01ms!important;animation-delay:0s!important}}
+
+/* Cover collage: the print sits in the paper instead of on top of it. */
+.diary-left:has(.intro-page){z-index:auto}
+.intro-page img{mix-blend-mode:multiply;filter:brightness(1.2) contrast(1.01) saturate(1.04) sepia(.03)}
+.diary-left:has(.intro-page)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0000 88%,#5c3a2059 100%),linear-gradient(180deg,#2a180b1f 0%,#0000 6%,#0000 94%,#2a180b26 100%)}
+
+/* Page margins: the writing fades at the page edge instead of being cut in half. */
+.journal-text.more,.diary-artifacts.text-page.more{-webkit-mask-image:linear-gradient(#000 0,#000 90%,#0000 100%);mask-image:linear-gradient(#000 0,#000 90%,#0000 100%)}
+.scroll-cue{top:80.4%;padding:2px 3px;font-size:clamp(8px,.82vw,12px);letter-spacing:.02em;color:#6b4a22;background:#f6e7c6d9;border-color:#c0a06a}
+
+/* Side controls: quiet leather tabs in the margin, clear of the book. */
+#audio.audio-control,#journalIndex.journal-index{right:1%;top:auto;left:auto;width:clamp(94px,8.4vw,122px);padding:9px 7px;box-sizing:border-box;transform:none;background:linear-gradient(180deg,#4a2f1b,#291a0f);border:1px solid #97713f;border-left:3px solid #c9a165;border-radius:2px 7px 7px 2px;color:#efd9ae;font-family:Cinzel,Georgia,serif;font-size:clamp(9px,.72vw,11px);line-height:1.35;letter-spacing:.12em;text-transform:uppercase;text-align:center;box-shadow:0 6px 16px #0007,inset 0 1px 0 #e2c1882e;opacity:.95}
+#audio.audio-control{top:31%}
+#journalIndex.journal-index{top:39%}
+#audio.audio-control:hover,#journalIndex.journal-index:hover{background:linear-gradient(180deg,#5b3a22,#33200f);opacity:1}
+#audio.audio-control[aria-pressed=false]{color:#c6ae87}
+#audio.audio-control:focus-visible,#journalIndex.journal-index:focus-visible{outline:2px solid #ffdfa2;outline-offset:2px}
+@media(max-width:820px){#audio.audio-control,#journalIndex.journal-index{width:84px;font-size:8px;letter-spacing:.08em;padding:7px 5px}}
+
+/* Library artifact: a soft edge and a contact shadow on the desk. */
+#libraryArtifact.library-artifact{filter:none}
+#libraryArtifact.library-artifact img{filter:drop-shadow(0 16px 22px #000a) drop-shadow(0 3px 4px #00000073);-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 2.2%,#000 97.8%,#0000 100%),linear-gradient(180deg,#0000 0,#000 2.2%,#000 97.8%,#0000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000 0,#000 2.2%,#000 97.8%,#0000 100%),linear-gradient(180deg,#0000 0,#000 2.2%,#000 97.8%,#0000 100%);mask-composite:intersect}
+#artifactHint.artifact-hint{top:83.2%;font-size:clamp(10px,1.1vw,16px)}
+
+/* Puzzle cards: readable small print, same mechanics and citations. */
+.entry-two .diary-modal-card{font-size:clamp(12px,1.12vw,17px)}
+.entry-two .diary-modal-card p{line-height:1.45}
+.e2-paper small{font-size:.78em}
+.e2map figcaption{font-size:.82em;line-height:1.45}
+.e2legend span{font-size:.8em;letter-spacing:.01em}
+.entry-two .diary-note{font-size:.84em;line-height:1.5}
+
+/* Portrait message: a quiet card, not a redesign. */
+.rotate-note{display:none;position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 42%,#2a1a11,#140c07 70%);color:#f2dfb9;font-family:'EB Garamond',Georgia,serif;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:14% 11%}
+.rotate-note .rn-mark{font-size:26px;color:#d8b477;letter-spacing:.2em}
+.rotate-note h2{margin:0;font-family:Cinzel,Georgia,serif;font-weight:400;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:#f7e8c6}
+.rotate-note p{margin:0;font-size:16px;line-height:1.6;max-width:30ch;color:#e6d2ab}
+.rotate-note small{font-size:12px;letter-spacing:.12em;color:#b79a6e}
+.rotate-note button{margin-top:4px;background:none;border:0;color:#c1a373;font:inherit;font-size:12px;letter-spacing:.1em;text-decoration:underline;cursor:pointer}
+@media(max-width:820px) and (orientation:portrait){.rotate-note{display:flex}body.rotate-ignore .rotate-note{display:none}}
+</style>
+</head><body>
+<div class="rotate-note" role="note" aria-label="Screen recommendation">
+ <span class="rn-mark">✦</span>
+ <h2>Turn your device</h2>
+ <p>This diary is drawn for a wide page. Turn your phone sideways, or open it on a computer, for the full journey.</p>
+ <small>Landscape or desktop works best</small>
+ <button type="button" id="rotateOk">Continue anyway</button>
+</div>
+<main><div class="stage desk" id="stage"><div class="page-sweep" aria-hidden="true"></div><button class="hotspot" id="open" aria-label="Open the diary"></button><div class="hint" id="hint">✦ Click the diary to begin ✦</div><button class="audio-control" id="audio" aria-label="Toggle all music and sound effects" aria-pressed="true">♫ Sound: ON</button><div class="overlay hidden" id="overlay"><div class="scroll"><div class="scroll-content"><h1>Zafar's Journey</h1><p><em>There are questions that linger long after they are asked. Questions that challenge what we believe, what we know, and what we have always taken for granted.</em></p><p><em>For Zafar, it began with a single case.</em></p><p><em>A university student interning at an immigration law firm, Zafar had encountered stories of people seeking refuge. But one seemingly ordinary afternoon, he heard something that refused to leave his mind.</em></p><button class="button" id="continue">Continue →</button></div></div></div><img class="law-character zafar hidden" id="lawZafar" src="assets/zafar.png" alt="Zafar"><img class="law-character mother hidden" id="lawMother" src="assets/mother.png" alt="Refugee mother"><section class="dialogue-box hidden" id="dialogue" aria-live="polite"><div class="dialogue-name" id="speaker"></div><p class="dialogue-line" id="line"></p><button class="dialogue-next" id="dialogueNext" aria-label="Next dialogue">➜</button></section><section class="dialogue-box library-dialogue hidden" id="libraryDialogue" aria-live="polite"><div class="dialogue-name" id="librarySpeaker"></div><p class="dialogue-line thought" id="libraryLine"></p><button class="dialogue-next" id="libraryNext" aria-label="Next thought">➜</button></section><button class="library-artifact hidden" id="libraryArtifact" aria-label="Examine the historical illustration"><img src="assets/illustration.png" alt="Historical tiled depiction of the Kaaba"></button><div class="artifact-hint hidden" id="artifactHint">✦ Click to examine ✦</div><section class="artifact-panel hidden" id="artifactPanel" aria-label="Examine historical illustration"><h2 id="artifactTitle"></h2><p id="artifactDescription"></p><div class="artifact-actions"><a class="button" id="museumLink" href="https://www.britishmuseum.org/collection/object/W_2009-6039-1" target="_blank" rel="noopener noreferrer">View British Museum record ↗</a><button class="button" id="artifactTouch">Touch the illustration ✦</button></div></section><div class="travel-cinema" id="travelCinema" aria-hidden="true"><div class="travel-dim"></div><img class="travel-image" src="assets/illustration.png" alt=""><div class="travel-halo"></div><div class="travel-particles" id="travelParticles"></div><div class="travel-words"><div class="travel-word">One Ummah.</div><div class="travel-word">Many interpretations.</div><div class="travel-word">Who belongs?</div></div><div class="travel-flash"></div><div class="travel-black"></div></div><div class="cinematic-fade" id="cinematicFade" aria-hidden="true"></div><div class="caption hidden" id="transition"><span id="transitionLabel"></span> <button class="button" id="toDiary">Preview diary →</button></div><div class="journal-text hidden" id="journal"><h2>Zafar's Journal</h2><p><em>This is our diary layout prototype.</em></p><p>Historical reflections and notes will appear on this page. Interactive illustrations and artifacts will occupy the left page.</p></div><div class="diary-left hidden" id="diaryLeft" aria-label="Interactive left diary page"><div class="diary-artifacts" id="diaryArtifacts"></div></div><div class="diary-meta hidden" id="diaryMeta"></div><button class="button diary-inventory hidden" id="inventoryButton" type="button" aria-label="Open pouch"><img src="assets/pouch.png" alt="Pouch"></button><button class="button journal-index hidden" id="journalIndex">▤ Journal index</button><div class="diary-controls hidden" id="diaryControls"><button class="button" id="prev" type="button">← Previous</button><span class="diary-count" id="diaryCount" aria-live="polite"></span><button class="button" id="nextSpread" type="button">Next →</button></div><div class="diary-modal hidden" id="diaryModal" role="dialog" aria-modal="true" aria-labelledby="diaryModalTitle"><div class="diary-modal-card"><button class="button diary-close" id="diaryClose" aria-label="Close panel">✕</button><h3 id="diaryModalTitle"></h3><div id="diaryModalBody"></div></div></div><div class="flip-sheet" id="flip" aria-hidden="true"><div class="flip-face"></div><div class="flip-face backface"></div></div><button class="button page-action hidden" id="next">Turn page →</button></div></main><script src="story.js"></script><script>
+const $=id=>document.getElementById(id),stage=$('stage'),story=window.ZAFAR_STORY;
+function setText(id,text){$(id).textContent=text}
+const content=document.querySelector('.scroll-content');
+content.replaceChildren();const title=document.createElement('h1');title.textContent=story.title;content.append(title);
+for(const line of story.introduction){const p=document.createElement('p'),em=document.createElement('em');em.textContent=line;p.append(em);content.append(p)}
+const cont=document.createElement('button');cont.className='button';cont.id='continue';cont.textContent='Continue →';content.append(cont);
+setText('transitionLabel',story.transition);
+// Chapters and spreads are editable in story.js; no historical content is generated here.
+const allSpreads=()=> (story.chapters||[]).flatMap((chapter,chapterIndex)=>(chapter.spreads||[]).map((spread,spreadIndex)=>({chapter,chapterIndex,spread,spreadIndex})));
+let currentSpread=0,diaryFlipping=false,furthestSpread=0;
+function openDiaryModal(title,description,image){
+ const modal=$('diaryModal'),body=$('diaryModalBody');$('diaryModalTitle').textContent=title||'Artifact';body.replaceChildren();
+ if(image){const img=document.createElement('img');img.src=image;img.alt=title||'Artifact';body.append(img)}
+ const p=document.createElement('p');p.textContent=description||'Add your own annotation in story.js.';body.append(p);
+ modal.classList.remove('hidden');$('diaryClose').focus();
+}
+function closeDiaryModal(){$('diaryModal').classList.add('hidden');document.querySelectorAll('.e5ov').forEach(o=>o.remove());releaseMusic();restoreAfterFilm();setMusic('main')}
+$('diaryClose').onclick=closeDiaryModal;
+$('diaryModal').addEventListener('click',e=>{if(e.target===$('diaryModal'))closeDiaryModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDiaryModal()});
+const data=window.ENTRY_INTERACTIONS; let diagramCollected=false; let collected=false, letterCollected=false, coinsCollected=false; const visited=new Set();
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function action(parent,label,fn){const b=el('button',label,'button');b.onclick=()=>{fn()};parent.append(b);return b}
+function picture(parent,name,alt){const i=el('img');i.src='assets/'+name+'.png';i.alt=alt;parent.append(i);return i}
+function panel(title){$('diaryModal').classList.remove('entry-two','entry-three','cinema3','exam17','cinema4','m9','l7','e3-darken');openDiaryModal(title,'');const b=$('diaryModalBody');b.replaceChildren();return b}
+function disclaimer(b,t){b.append(el('p',t,'diary-note'))}
+function pouch(){const b=panel('Zafar’s pouch');const row=el('div','','item-row');b.append(row);for(const [name,label] of [['compass','Compass'],['journal','Diary'],...(collected?[['fragment','Ummah Wahidah']]:[]),...(letterCollected?[['letter_open','Mysterious letter']]:[]),...(diagramCollected?[['diagram4','Mysterious diagram']]:[]),...(coinsCollected?[['abbas_front','Abbasid dinar'],['fatimid_front','Fatimid dinar']]:[])]){const item=el('button','','item-button');picture(item,name,label);item.append(el('span',label));item.onclick=()=>{const q=panel(label);const img=picture(q,name,label);if(name==='letter_open')q.append(el('p','Is the Qur’an created or uncreated?'));if(name==='compass'){img.classList.add('compass-glow');q.append(el('p',collected?'The compass is ready to guide you onward.':'The compass does not point north.'));}action(q,'Back to pouch',pouch)};row.append(item)} }
+$('inventoryButton').onclick=pouch;
+$('journalIndex').onclick=()=>{const b=panel('Journal index');const entries=allSpreads();story.chapters.forEach((chapter,i)=>{const start=entries.findIndex(e=>e.chapterIndex===i);const unlocked=start>=0;const label=unlocked?(chapter.spreads[0].title||chapter.title)+' — '+chapter.title:'Entry '+(i+1)+' — '+(chapter.draft?'Coming soon':'Undiscovered');const btn=action(b,label,()=>{closeDiaryModal();currentSpread=start;renderPage(start)});btn.classList.add('index-entry');btn.disabled=!unlocked||!!chapter.draft});action(b,'Resume journey →',()=>{closeDiaryModal();currentSpread=furthestSpread;renderPage(currentSpread)})};
+
+function inspect(k,claim=0){visited.add(k);if(k>=23){entryFive(k);return}if(k>=17){entryFour(k);return}if(k>=11){entryThree(k);return}if(k>=7){entryTwo(k);return}if(k===2){pouch();return}const b=panel(['','The words that calmed Medina','','Competing claims to leadership','The boy and his sand map','The significance of Bay’ah','Ummah Wahidah'][k]);
+if(k===1){b.append(el('p',data.hadith));const link=el('a','Sahih al-Bukhari 1241–1242 ↗');link.href='https://sunnah.com/bukhari:1241';link.target='_blank';link.rel='noopener';b.append(link)}
+if(k===3){b.append(el('p','Select a parchment below to read a different perspective.'));const tabs=el('div','','claim-tabs');b.append(tabs);data.claims.forEach((c,i)=>{const item=el('button','','claim-tab');item.append(el('strong',c[0]),el('small',i===claim?'Currently reading':'Read perspective ↗'));item.setAttribute('aria-pressed',String(i===claim));item.onclick=()=>inspect(3,i);tabs.append(item)});b.append(el('h3',data.claims[claim][0]),el('p',data.claims[claim][1],'scrap-reading'));disclaimer(b,'Fictional writings grounded in historical perspectives, not original documents or verbatim quotations. The third perspective concerns the wider succession debate, not a third faction at Saqifah.') }
+if(k===4){let step=0;const scene=el('div','','boy-scene');b.append(scene);const speaker=el('strong');const line=el('p');const dialogueBox=el('div','','boy-dialogue');dialogueBox.append(speaker,line);b.append(dialogueBox);const controls=el('div','','item-row');b.append(controls);controls.classList.add('boy-controls');const prev=action(controls,'Previous',()=>{step--;draw()});const next=action(controls,'Continue →',()=>{if(step===4){closeDiaryModal();return}step++;draw()});function draw(){scene.replaceChildren();scene.className='boy-scene '+(step<3?'people':'sand-map');if(step<3){picture(scene,'boy','Boy in the sand').className='boy-art';picture(scene,'zafar','Zafar').className='zafar-art'}else{scene.innerHTML=`<svg viewBox="0 0 400 180"><g fill="#79502c" font-size="19"><circle cx="100" cy="135" r="8"/><text x="35" y="163">Mecca</text><circle cx="290" cy="38" r="8"/><text x="305" y="42">Medina</text></g>${step===4?'<path class="sand-path" d="M100 135 Q160 150 180 100 T290 38" fill="none" stroke="#79502c" stroke-width="4"/>':''}</svg>`}speaker.textContent=data.boyScene[step][0];line.textContent=data.boyScene[step][1];prev.disabled=step===0;next.textContent=step===4?'Return to diary':'Continue →'}draw();disclaimer(b,'Fictional conversation; schematic map, not a precise route.')}
+if(k===5){picture(b,'bayah','Symbolic clasped hands');for(const t of data.bayah.split('\n\n'))b.append(el('p',t));disclaimer(b,'Qur’an 48:10; symbolic illustration.')}
+if(k===6){const img=picture(b,'fragment','Ummah Wahidah — One Community');img.classList.add('compass-glow');disclaimer(b,'Fictional reconstruction of a historical phrase.');if(!collected)action(b,'Collect fragment ✧',()=>{collected=true;sfx('collect');renderPage(currentSpread);awakenCompass()});else{b.append(el('p','✦ Clue collected. The compass awakens!'));picture(b,'compass','Glowing compass').classList.add('compass-glow');action(b,'Follow the compass →',()=>{closeDiaryModal();turnDiary(1)})}}
+}
+
+function entryTwo(k){
+ const b=panel(['Attend the Qur’anic lesson','Reconstruct the Constitution of Medina','The masked man','A mysterious letter'][k-7]);$('diaryModal').classList.add('entry-two');
+ if(k===7){
+  const verses=[['43:22','We found our forefathers following a tradition…',0,'Here the word refers to an inherited way or tradition.'],['16:120','Indeed, Abraham was an ummah, devoutly obedient to Allah…',1,'Here Abraham is described as an exemplary individual.'],['10:19','Mankind was but one community, then they differed.',2,'Here the word refers to humanity as one community.'],['2:128','And from our descendants a community submitting to You…',3,'Here it describes a community united by submission to God.']];
+  const opts=['An inherited tradition','An exemplary individual','Humanity as one community','A community submitting to God'];
+  let step=0,drawnStep=-1,summary=false;const answers=[];
+  $('diaryModal').classList.add('l7');
+  const scene=el('section','','l7scene');b.append(scene);
+  const note='English verse excerpts; interpretive exercise. Verse numbering follows the references shown.';
+  function draw(){
+   scene.replaceChildren();
+   if(summary){
+    scene.append(el('div','THE LESSON IN ONE WORD','l7kicker'));
+    const wheel=el('div','','l7wheel'),core=el('div','أُمَّة','l7core');
+    core.style.gridArea='2 / 2';wheel.append(core);
+    opts.forEach((o,i)=>{const c=el('div','','l7meaning');c.style.gridArea=['1 / 2','2 / 1','2 / 3','3 / 2'][i];c.append(el('strong',o),el('small','Qur’an '+verses[i][0]));wheel.append(c)});
+    scene.append(wheel,el('p',note,'l7note'));
+    const bar=el('div','','l7actions');scene.append(bar);
+    action(bar,'Review the verses',()=>{summary=false;step=0;draw()});
+    action(bar,'Return to diary',closeDiaryModal);
+    return;
+   }
+   const v=verses[step];
+   scene.append(el('div','THE TEACHER','l7kicker'),el('p','Verse '+(step+1)+' of 4','l7count'));
+   const paper=el('div','','l7parch'+(step!==drawnStep?' fresh':''));drawnStep=step;
+   paper.append(el('h2','أُمَّة'),el('p',v[1]),el('small','Qur’an '+v[0]));
+   scene.append(paper,el('p','What does Ummah appear to mean in this context?','l7ask'));
+   const list=el('div','','l7options');scene.append(list);
+   opts.forEach((o,i)=>{
+    const x=el('button',o,'l7choice');
+    x.onclick=()=>{sfx(i===v[2]?'correct':'wrong');answers[step]=i;draw()};
+    if(answers[step]===i){x.classList.add('picked',i===v[2]?'ok':'no');x.textContent=(i===v[2]?'✓ ':'✗ ')+o}
+    list.append(x);
+   });
+   if(answers[step]!==undefined){
+    list.classList.add('settled');
+    const ok=answers[step]===v[2],reply=el('div','','l7reply');
+    reply.append(el('div','THE TEACHER','l7name'),el('p',(ok?'Correct. ':'Consider this meaning: ')+v[3],'l7line'));
+    scene.append(reply);
+   }
+   scene.append(el('p',note,'l7note'));
+   const controls=el('div','','l7actions');scene.append(controls);
+   action(controls,'Previous',()=>{step--;draw()}).disabled=step===0;
+   const next=action(controls,step===3?'The four meanings →':'Next verse →',()=>{if(step===3){summary=true;draw()}else{step++;draw()}});
+   next.disabled=answers[step]===undefined;
+  }
+  draw();
+ }
+ if(k===8){const clauses=[['One community','§2 · p. 89','They are one community to the exclusion of all men.','Collective belonging'],['Tribal continuity','§3 · p. 89','The Emigrants from Quraysh shall keep to their tribal section…','Tribal affiliations retained'],['Religious diversity','§28 · p. 91','The Jews of Banū ʿAwf are one umma with the muʾminūn; the Jews have their religion and the muslimūn have theirs.','Religious distinction'],['Mutual defence','§55 · p. 92','They [i.e. the parties to the treaty] should help each other against those who attack Yathrib.','Shared defence']];let selected=-1,lastPlaced=-1,justComplete=false;const placed=new Set();
+function constitutionMap(placed){
+ const on=[0,1,2,3].map(i=>placed.has(i)?' on'+(i+1):'').join('');
+ const fig=el('figure','','e2map'+on+(placed.size===4?' complete':''));
+ fig.innerHTML='<svg viewBox="0 0 368 248" role="img" aria-label="Simplified diagram of the groups named in the agreement">'
+  +'<g class="c1"><ellipse class="ring" cx="184" cy="124" rx="164" ry="108"/></g>'
+  +'<g class="c4"><path class="solid" d="M78 64H290V184H78Z"/></g>'
+  +'<g class="c3"><path class="dash" d="M290 184 78 64M290 184V64M290 184H78"/></g>'
+  +'<g class="nodes">'
+  +'<g class="node"><circle cx="78" cy="64" r="36"/><text x="78" y="68">Muhājirūn</text></g>'
+  +'<g class="node"><circle cx="290" cy="64" r="36"/><text x="290" y="68">Aws</text></g>'
+  +'<g class="node"><circle cx="78" cy="184" r="36"/><text x="78" y="188">Khazraj</text></g>'
+  +'<g class="node"><circle cx="290" cy="184" r="36"/><text x="290" y="178">Jewish</text><text x="290" y="192">groups</text></g>'
+  +'</g>'
+  +'<g class="c2"><circle class="keep" cx="78" cy="64" r="26"/></g>'
+  +'</svg>';
+ fig.append(el('figcaption','Simplified conceptual illustration, not a complete historical reconstruction.'));
+ const legend=el('div','','e2legend');
+ [['Collective belonging','l1'],['Tribal affiliations retained','l2'],['Religious distinction','l3'],['Shared defence','l4']].forEach((it,i)=>{const s=el('span',it[0],it[1]+(placed.has(i)?' on':''));s.prepend(el('i'));legend.append(s)});
+ fig.append(legend);
+ return fig;
+}
+function draw(){b.replaceChildren();b.append(el('p','Select each fragment, examine its clause, and add it to the agreement.'));const desk=el('div','','e2-desk'),grid=el('div','','e2-fragments');desk.append(grid);b.append(desk);const glowAt=lastPlaced;lastPlaced=-1;clauses.forEach((c,i)=>{const x=el('button',(placed.has(i)?'✓ ':'')+c[0]+' — '+(placed.has(i)?'Assembled':'Examine ↗'),'e2-fragment');x.disabled=placed.has(i);if(i===glowAt)x.classList.add('just-placed');x.onclick=()=>{selected=i;draw()};grid.append(x)});if(selected>=0){const c=clauses[selected],paper=el('div','','e2-covenant');paper.append(el('small',c[1]),el('p','“'+c[2]+'”'),el('strong',c[3]));const addRow=el('div','','e2-add-row');paper.append(addRow);action(addRow,'Add to agreement',()=>{placed.add(selected);lastPlaced=selected;selected=-1;if(placed.size===4)justComplete=true;draw()});desk.append(paper)}const doc=el('div','','e2-covenant'+(placed.size===4?' complete':'')+(justComplete?' just-complete':''));doc.append(el('h3','The Constitution of Medina'));clauses.forEach((c,i)=>{const slot=el('div',placed.has(i)?c[3]:'Missing fragment','e2-slot'+(i===glowAt?' just-placed':''));if(justComplete)slot.style.animationDelay=(i*0.16)+'s';doc.append(slot)});doc.append(el('small',placed.size+' / 4 assembled'));desk.append(doc);b.append(constitutionMap(placed));justComplete=false;if(placed.size===4){const reveal=el('div','','e2-reveal');reveal.append(el('h3','Distinct identities. Shared responsibilities.'),el('p','The precise boundaries of the early Ummah remain debated among historians, but the agreement demonstrates cooperation across tribal and religious differences.'));b.append(reveal)}const a=el('a','Read the full historical document ↗');a.href='https://doi.org/10.1017/9781009031783.011';a.target='_blank';a.rel='noopener';b.append(a);disclaimer(b,'Translation: Rehanna Nurmohamed, The Kitāb al-Umma, or Ṣaḥīfat al-Madīna, pp. 89–92. Illustrative reconstruction, not an original manuscript.');action(b,'Return to diary',closeDiaryModal)}draw();}
+ if(k===9){
+  $('diaryModal').classList.add('m9');
+  const scene=el('section','','m9scene');
+  const backdrop=el('div','','c3bg');backdrop.style.backgroundImage="url('assets/entry2_intro.png')";
+  b.prepend(backdrop,el('div','','c3shade'));b.append(scene);
+  const portrait=el('div','','m9portrait');picture(portrait,'masked','The fictional masked guide');scene.append(portrait);
+  const talk=el('div','','m9talk');scene.append(talk);
+  talk.append(el('div','MEDINA · THE MASKED MAN','m9kicker'));
+  talk.append(el('h2','“Tell me. What have you learned?”','m9question'));
+  const options=el('div','','m9options');talk.append(options);
+  const choices=['Unity requires everyone to abandon their former identities.','Different communities can share responsibilities without losing their distinct identities.','Only people with the same tribal background can belong together.'];
+  const reply=el('div','','m9reply');talk.append(reply);
+  const row=el('div','','m9actions');talk.append(row);
+  const next=action(row,'Return to diary',closeDiaryModal);next.disabled=true;
+  const buttons=choices.map((t,i)=>{const x=el('button','','m9choice');x.append(el('small','ZAFAR'),el('span',t));x.disabled=true;x.onclick=()=>answer(i,x);options.append(x);return x});
+  function answer(i,x){
+   sfx(i===1?'correct':'wrong');
+   buttons.forEach(y=>y.classList.remove('picked','ok','no'));
+   x.classList.add('picked',i===1?'ok':'no');options.classList.add('settled');
+   reply.replaceChildren(el('div','THE MASKED MAN','m9name'),el('p',i===1?'“If only that were so easily understood.”':'“Think again about what the agreement preserved.”','m9line'));
+   reply.classList.remove('shown');void reply.offsetWidth;reply.classList.add('shown');
+   next.disabled=i!==1;
+  }
+  const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>buttons.forEach(x=>x.disabled=false),calm?80:1500);
+ }
+ if(k===10){function reveal(){b.replaceChildren();b.append(el('div','Is the Qur’an created or uncreated?','e2-letter'));disclaimer(b,'Fictional clue introducing the next historical episode.');action(b,letterCollected?'Return to diary':'Collect letter ✧',()=>{if(letterCollected)return;letterCollected=true;renderPage(currentSpread);clueCollected({image:'letter_open',label:'Mysterious letter',note:'The letter that asks: is the Qur’an created or uncreated?'})})}if(letterCollected)reveal();else{const x=action(b,'Open the letter ↗',reveal);picture(b,'letter_folded','Folded letter').onclick=reveal;}}
+}
+
+function canAdvance(i){return true}
+function entryThree(k){
+ const b=panel(labels[k]);$('diaryModal').classList.add('entry-three');
+ const cinematic=k>=11&&k<=15; if(cinematic)$('diaryModal').classList.add('cinema3');
+ const bgName={11:'bookdesk',12:'examroom',13:'pakistan',14:'old_door',15:'modern_door'}[k];
+ function backdrop(){if(!cinematic)return;const bg=el('div','','c3bg');bg.style.backgroundImage="url('assets/"+bgName+".png')";b.prepend(bg,el('div','','c3shade'))}
+ backdrop();
+ const back=()=>action(b,'Return to diary',closeDiaryModal);
+ const source=(parent,label,url)=>{const a=el('a',label+' ↗','e3-source');a.href=url;a.target='_blank';a.rel='noopener noreferrer';parent.append(a)};
+ const legal='https://irb-cisr.gc.ca/en/country-information/rir/Pages/index.aspx?doc=458264';
+ const uk='https://www.gov.uk/government/publications/pakistan-country-policy-and-information-notes/country-policy-and-information-note-ahmadis-pakistan-march-2025-accessible';
+ const info=(parent,title,text)=>{const d=el('div','','e3-card');d.append(el('strong',title),el('p',text));parent.append(d);return d};
+ if(k===11){let seen=new Set(),selected=-1;const names=['Caliph’s directive','Scholar’s manuscript','Summons'];function draw(){b.replaceChildren();backdrop();b.append(el('p','Examine the three documents. '+seen.size+' / 3 discovered'));const desk=el('div','','e3-scene');desk.style.backgroundImage="linear-gradient(#0002,#0005),url('assets/bookdesk.png')";b.append(desk);names.forEach((n,i)=>{const x=el('button','','item-button');picture(x,i===2?'summons':'directive',n);x.append(el('span',(seen.has(i)?'✓ ':'')+n));x.style.color='#fff5d9';x.onclick=()=>{selected=i;seen.add(i);draw()};desk.append(x)});if(selected===0){info(b,'827 → 833 CE','Al-Maʾmūn publicly affirmed the created Qur’an in 827. In 833, the Miḥna required selected religious authorities to affirm this doctrine. Refusal could threaten their standing or freedom.');b.append(el('small','Historical summary: John A. Nawas (1994), IJMES 26(4), 615–629.'))}if(selected===1){const g=el('div','','e3-grid');info(g,'Created Qur’an','God alone is eternal. Revelation was brought into existence by God; this position sought to protect divine unity.');info(g,'Uncreated Qur’an','The Qur’an is God’s uncreated speech. Traditionalists resisted imposing speculative doctrine on scriptural belief.');b.append(g,el('p','Both positions affirmed divine revelation; they differed over the nature of God’s speech.'))}if(selected===2){info(b,'A summons to appear','Present yourself before the appointed authorities. You will be asked whether you affirm that the Qur’an is created. Your response may affect your standing as a religious authority.');b.append(el('small','Fictional reconstruction, not a surviving historical document.'))}if(seen.size===3)b.append(el('p','This was not simply a disagreement about the Qur’an. It was a struggle over who had the authority to define correct Islamic belief.'));back()}draw()}
+ if(k===12){
+ const modal=$('diaryModal');modal.classList.add('exam17');setMusic('tension');
+ const opts=['Yes. I sincerely believe it is created.','Yes. I cannot risk the consequences.','I defer to the Commander of the Faithful.','No. I refuse to affirm this doctrine.'];
+ const outcomes=[['You affirm the doctrine.','Your conviction aligns with the position demanded by the caliph. You may be permitted to continue your work.','But would you be equally free to express a different conviction?'],['You choose safety.','Your outward answer may protect your livelihood, even if your private beliefs differ.','What does agreement mean when disagreement carries a penalty?'],['You defer to authority.','You place the decision in the hands of the caliph. Such a response could still leave examiners demanding an explicit affirmation.','Who should have the authority to determine what you believe?'],['You refuse.','Your refusal could cost you your freedom, your livelihood or your standing as a scholar. Aḥmad ibn Ḥanbal resisted and endured imprisonment and flogging.','Would you give the same answer if your family’s welfare depended upon it?']];
+ const scene=el('section','','exam17-scene');b.append(scene);scene.setAttribute('aria-live','polite');
+ let phase=0;const active=()=>scene.isConnected&&!modal.classList.contains('hidden')&&modal.classList.contains('exam17');
+ 
+ function footer(){const f=el('footer','','exam17-source');f.textContent='Historical context: Nawas (1994); Ibn al-Jawzī, The Life of Ibn Ḥanbal.';scene.append(f)}
+ function question(intro){const token=++phase;scene.className='exam17-scene '+(intro?'exam17-intro':'');scene.replaceChildren();scene.append(el('div','BAGHDAD · THE MIḤNA','exam17-kicker'),el('p','You are a scholar. Your family depends on you. You have been summoned for questioning.','exam17-premise'));const q=el('h2','“Do you affirm that the Qur’an is created?”','exam17-question');scene.append(q);const choices=el('div','','exam17-options');scene.append(choices);opts.forEach((o,i)=>{const x=el('button',o,'exam17-choice');x.disabled=intro;x.onclick=()=>outcome(i);choices.append(x)});const row=el('div','','exam17-actions');scene.append(row);action(row,'Return to diary',closeDiaryModal);footer();if(intro)setTimeout(()=>{if(active()&&phase===token)choices.querySelectorAll('button').forEach(x=>x.disabled=false)},2400);}
+ function outcome(i){++phase;const [title,detail,reflection]=outcomes[i];scene.className='exam17-scene exam17-outcome';scene.replaceChildren();scene.append(el('div','YOUR RESPONSE · THE MIḤNA','exam17-kicker'),el('h2',title,'exam17-question'),el('p',detail,'exam17-detail'),el('p',reflection,'exam17-reflection'),el('small','Illustrative possible experience, not a guaranteed historical outcome.','exam17-qualification'));const row=el('div','','exam17-actions');scene.append(row);action(row,'Reconsider your answer',()=>question(false));action(row,'Return to diary',closeDiaryModal);footer();scene.querySelector('h2').tabIndex=-1;scene.querySelector('h2').focus()}
+ question(true);
+ }
+ if(k===13){
+  const scene=el('div','','e3-scene');scene.style.backgroundImage="url('assets/pakistan.png')";b.append(scene);
+  const portal=el('div','','c3portal');picture(portal,'compass','Compass');portal.append(el('div','','c3fog'));b.append(portal);
+  setTimeout(()=>portal.remove(),3100);
+  const explored=new Set(),years=[1974,1984],btns={};
+  const panelBar=el('div','','c3timeline'),progress=el('p','0 of 2 events explored','c3progress'),controls=el('div','','item-row c3years');
+  const detail=el('div','','c3detail'),exit=el('div','','c3exit');
+  panelBar.append(progress,controls);b.append(panelBar,detail,exit);
+  detail.append(el('p','Select a year to explore.','c3hint'));
+  years.forEach(y=>{const x=el('button','','c3year');x.append(el('strong',String(y)),el('small','Explore ↗'));x.onclick=()=>{explored.add(y);show(y);refresh()};controls.append(x);btns[y]=x});
+  function refresh(){
+   years.forEach(y=>{const x=btns[y],done=explored.has(y);x.classList.toggle('explored',done);x.querySelector('small').textContent=done?'Explored ✓':'Explore ↗'});
+   progress.textContent=explored.size+' of 2 events explored';
+   exit.replaceChildren();
+   if(explored.size===2){const r=el('button','Return to diary','button c3return');r.onclick=closeDiaryModal;exit.append(r)}
+  }
+  function show(y){
+   detail.replaceChildren();
+   if(y===1974){
+    info(detail,'1974 · Second Amendment','Pakistan constitutionally classified Ahmadis as non-Muslims, despite their Muslim self-identification.');
+    const x=action(detail,'Examine Article 260(3)',()=>{const im=picture(detail,'constitution_pk','Article 260(3), constitutional excerpt');im.className='e3-full';x.disabled=true});
+   }else{
+    info(detail,'1984 · Ordinance XX','Sections 298-B and 298-C restrict specified Islamic terminology, presenting oneself as Muslim, and specified religious expression by Ahmadis.');
+    action(detail,'Examine Ordinance XX',()=>{const doc=el('div','','c3doc');const im=picture(doc,'ordinance','Pakistan Penal Code sections 298-B and 298-C');im.onclick=()=>doc.classList.toggle('zoom');doc.append(el('p','Section 298-B: terminology for places of worship and the call to prayer. Section 298-C: identifying as Muslim and propagating the faith. Click the document to zoom.'));detail.append(doc)}).addEventListener('click',e=>e.currentTarget.disabled=true)
+   }
+   source(detail,'Read the legal provisions and analysis',legal);
+   detail.append(el('p','What happens when political authority intervenes in religious conviction?'))
+  }
+  refresh();
+ }
+ if(k===14||k===15){
+  const modern=k===15,scene=el('div','','e3-door');b.append(scene);
+  const door=picture(scene,modern?'modern_door':'old_door','Symbolic closed door');
+  const detail=el('div','',modern?'e3-response':'');let knocked=false;
+  function respond(){
+   detail.append(el('h3',modern?'No answer.':'Entry refused.'));
+   if(!modern){
+    info(detail,'A later episode in Baghdad','Aḥmad ibn Ḥanbal reportedly refused to receive Dāwūd al-Ẓāhirī after hearing allegations about his theological views. This was scholarly exclusion, not state punishment.');
+    detail.append(el('small','Christopher Melchert — full reference pending. Symbolic reconstruction of a later event.'))
+   }else{
+    info(detail,'Who is recognised as Muslim?','Ahmadis affirm Muhammad as the Seal of the Prophets but differ from mainstream Sunni and Shiʿi interpretations of finality of prophethood. Disagreement itself is not equivalent to persecution.');
+    detail.append(el('h3','The Doors That Remain Closed','e3-evhead'));
+    const cards=el('div','','e3-evidence'),view=el('div','','e3-evview');
+    detail.append(cards,view);
+    const photo=(parent,name,alt,cls)=>{const i=el('img');i.src='assets/'+name;i.alt=alt;if(cls)i.className=cls;parent.append(i);return i};
+    const ask=(parent,text)=>parent.append(el('p','Reflective question: '+text,'e3-question'));
+    const card=(title,kicker,img,alt)=>{const c=el('button','','e3-evcard');if(img){const t=el('div','','e3-evthumb');photo(t,img,alt);c.append(t)}c.append(el('span',kicker,'e3-evkicker'),el('strong',title));return c};
+    function open(c,fill){cards.querySelectorAll('.e3-evcard').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');view.replaceChildren();const body=el('div','','e3-evbody');view.append(body);fill(body)}
+    const c1=card('The Door to Public Life','Pakistan · September 2018','atif_mian.jpg','Atif Mian'),
+          c2=card('The Door to Belonging','Rabwah · September 2023','conference.jpg','Khatm-e-Nabuwwat conference'),
+          c3=card('The Door to Worship','Daska, Pakistan · January 2025','news2.png','Demolition in Daska');
+    cards.append(c1,c2,c3);
+    c1.onclick=()=>open(c1,v=>{
+      photo(v,'atif_mian.jpg','Atif Mian','e3-evphoto');
+      v.append(el('p','In 2018, economist Atif Mian was removed from Pakistan’s Economic Advisory Council following opposition to his Ahmadi identity. The government justified its decision as an attempt to avoid division.'));
+      ask(v,'Can unity be achieved through exclusion?');
+      source(v,'Dawn report','https://www.dawn.com/news/1431495');
+    });
+    c2.onclick=()=>open(c2,v=>{
+      photo(v,'conference.jpg','Khatm-e-Nabuwwat conference','e3-evphoto');
+      v.append(el('p','At a Khatm-e-Nabuwwat conference, religious speakers advocated the social exclusion of Ahmadis.'));
+      v.append(el('p','Content warning: religious hatred and threatening language.','e3-warn'));
+      v.append(el('p','The following excerpts are the report author’s summary of the speakers’ rhetoric, not verified verbatim speech transcripts.','e3-evintro'));
+      const list=el('div','','e3-excerpts');
+      ['“Stay away from Qadianis and implement complete social boycott of them.”','“Qadianis have no right to live in our country.”','“We would become one hand to shatter them.”'].forEach(t=>list.append(el('blockquote',t)));
+      v.append(list,el('p','Derogatory terminology has been retained from the original report for documentary purposes.','e3-note'));
+      ask(v,'Who has the authority to determine another person’s religious belonging?');
+      source(v,'Persecution of Ahmadis · 2023 conference report','https://persecutionofahmadis.org/persecution/anti-ahmadiyya-events/2023/10/01/anti-ahmadi-conference-in-rabwah/');
+    });
+    c3.onclick=()=>open(c3,v=>{
+      picture(v,'news2','Demolition in Daska').className='e3-evphoto';
+      v.append(el('p','In January 2025, local authorities demolished a historic Ahmadi place of worship in Daska, built before Partition by Pakistan’s first foreign minister, Zafarullah Khan. Authorities cited encroachment on a public road, while the Ahmadi community disputed the justification for the demolition.'));
+      v.append(el('small','Imran Gabol, Dawn, 18 January 2025.','e3-note'));
+      source(v,'Dawn, 18 January 2025','https://epaper.dawn.com/DetailImage.php?StoryImage=18_01_2025_003_006');
+      ask(v,'What happens when religious exclusion extends beyond theological disagreement?');
+      source(v,'UK Home Office: Ahmadis in Pakistan (supplementary)',uk);
+    });
+    const closing=el('div','','e3-closing');
+    closing.append(el('p','Religious boundaries are not maintained by rulers alone. Scholars, religious movements and wider communities can also influence whose beliefs are accepted, whose voices are heard and who is permitted to participate in public life.'),el('p','Although ninth-century Baghdad and contemporary Pakistan represent different historical circumstances, both raise questions about the relationship between religious authority, disagreement and belonging.'));
+    detail.append(closing);
+    c1.click();
+   }
+   detail.classList.add('shown');
+  }
+  function knock(){
+   if(knocked)return;knocked=true;
+   door.classList.add('e3-knock');sfx('knock');
+   if(!modern){setTimeout(()=>{sfx('door');respond()},450);return}
+   /* Second door: the knock hangs in the air, the scene darkens, then silence. */
+   setTimeout(()=>{$('diaryModal').classList.add('e3-darken');sfx('door')},1500);
+   setTimeout(respond,3100);
+  }
+  door.onclick=knock;
+  const knockButton=action(scene,'Knock on the door',()=>{knock();knockButton.disabled=true;knockButton.textContent='Waiting…';setTimeout(()=>knockButton.textContent=modern?'No answer.':'Entry refused.',modern?3100:450)});
+  b.append(detail);back()
+ }
+ if(k===16){const g=el('div','','e3-grid');b.append(g);const coins=[['Abbasid · 780 CE','abbas','al-Mahdi','The obverse affirms God’s oneness; the reverse names Muhammad as God’s messenger.','https://www.metmuseum.org/art/collection/search/457626'],['Fatimid · 997 CE','fatimid','al-Ḥākim','The ruler’s titles appear on one side; the other affirms God’s oneness, Muhammad’s messengership and Ali as wali of God.','https://collections.louvre.fr/ark:/53355/cl010320829']];coins.forEach(c=>{const d=el('div','','e3-card e3-coin');d.append(el('strong',c[0]));let flipped=false;const img=picture(d,c[1]+'_front',c[0]);const side=el('small','Side 1');d.append(side);action(d,'Flip coin',()=>{flipped=!flipped;img.src='assets/'+c[1]+(flipped?'_back':'_front')+'.png';side.textContent=flipped?'Side 2':'Side 1'});const zoom=()=>{const q=panel(c[0]);$('diaryModal').classList.add('entry-three');const z=el('img');z.src=img.src;z.alt=c[0];z.style.maxHeight='55vh';q.append(z,el('p',c[3]));action(q,'Back to coins',()=>entryThree(16))};img.onclick=zoom;action(d,'Zoom / inscriptions',zoom);d.append(el('p',c[2]));source(d,'Museum catalogue',c[4]);g.append(d)});b.append(el('p','What do the coins share, and how do they differ?'));const result=el('p');action(b,'Reveal connection',()=>{result.textContent='Both express Islamic beliefs, but represent different dynastic authorities. The Fatimid coin comes from the future relative to Zafar’s arrival.'});b.append(result);action(b,coinsCollected?'Coins collected ✓':'Collect both coins ✧',()=>{if(coinsCollected)return;coinsCollected=true;renderPage(currentSpread);clueCollected({images:['abbas_front','fatimid_front'],label:'Two rival coins',note:'An Abbasid dinar and a Fatimid dinar, now side by side.'})});back()}
+}
+
+function entryFour(k){
+ const b=panel(labels[k]);$('diaryModal').classList.add('cinema4');if(k===17)setMusic('market');const scene=el('div','','e4scene');b.append(scene);const bg={17:'market',18:'library4',19:'chess4',20:'library4',21:'desk4',22:'desk4'}[k];scene.style.backgroundImage=`url('assets/${bg}.png')`;
+ function box(title){scene.replaceChildren();const q=el('div','','e4panel');scene.append(q);q.append(el('h2',title));return q}function ret(q){action(q,'Return to diary',closeDiaryModal)}function back(q){action(q,'Back to scene',()=>entryFour(k))}function link(q,url){const x=el('a','View source ↗');x.href=url;x.target='_blank';x.rel='noopener';q.append(x)}function detail(title,text,img,url){const q=box(title);if(img)picture(q,img,title);q.append(el('p',text));if(url)link(q,url);back(q)}function hot(t,x,y,fn){const h=el('button',t,'e4hot');h.style.left=x+'%';h.style.top=y+'%';h.onclick=fn;scene.append(h)}function intro(t){const q=el('div','','e4panel');q.append(el('p',t));ret(q);scene.append(q)}
+ if(k===17){intro('Explore the objects on the merchant’s stall.');hot('Coins',52,65,()=>{const q=box('Three rival dynasties');const row=el('div','','e4row');q.append(row);for(const [title,id,txt,url] of [['Abbasid','abbas','Baghdad was the Abbasid capital. The coin from 780 expresses Islamic belief under Abbasid rule.','https://www.metmuseum.org/art/collection/search/457626'],['Fatimid','fatimid','The Fatimids established Cairo as their capital and claimed authority through the Ismaʿili imamate.','https://collections.louvre.fr/ark:/53355/cl010320829'],['Umayyad','um','This early standing-caliph dinar illustrates the earlier Umayyad dynasty, not a Córdoba mint of 1011.','https://www.ashmolean.org/standing-caliph-dinar']]){const card=el('button','','v20coin');picture(card,id+'_front',title);card.append(el('strong',title));card.onclick=()=>{const d=box(title);let flip=false;const im=picture(d,id+'_front',title);action(d,'Flip coin',()=>{flip=!flip;im.src='assets/'+id+(flip?'_back':'_front')+'.png'});d.append(el('p',txt));link(d,url);action(d,'Compare coins',()=>{entryFour(17);document.querySelector('.e4hot').click()})};row.append(card)}q.append(el('p','Rival claims to authority, yet gold could facilitate exchange across political borders.'));back(q)});hot('Map',24,62,()=>detail('Three political centres','Córdoba, Cairo and Baghdad were centres of rival claims to caliphal authority. Córdoba’s rule was contested around 1011. This map is illustrative.','map4'));hot('Spices',48,43,()=>detail('Long-distance exchange','Spices and other goods moved through networks linking the Mediterranean and Indian Ocean.','spices4'));hot('Textile',75,45,()=>detail('Craftsmanship and authority','Textiles circulated through trade and could also carry inscriptions expressing political authority.','textile','https://www.metmuseum.org/art/collection/search/453394'));hot('Letter',73,68,()=>detail('A merchant’s letter','The Cairo Geniza preserves evidence of Jewish merchants participating in commercial networks across political and religious boundaries.','geniza','https://geniza.princeton.edu/en/documents/24163/'))}
+ if(k===18){const q=box('Dār al-ʿIlm · House of Knowledge');q.append(el('p','Established by al-Ḥākim in 1005, this institution supported learning and was connected to Fatimid Ismaʿili intellectual life. Explore three disciplines.'));const row=el('div','','e4row');q.append(row);for(const [t,i,d,u] of [['Medicine','medicine4','Medical scholarship preserved and developed knowledge of treatment and surgical instruments.','https://www.unesco.org/en/memory-world/manuscript-al-zahrawisur'],['Astronomy','astronomy4','Observation and mathematics supported timekeeping and geographical calculations.','https://digital.bodleian.ox.ac.uk/objects/c1caa84c-f6d2-483f-9eb4-2439cccdc801/'],['Religious sciences','religion4','Scripture, law and interpretation were central to intellectual life, including Ismaʿili scholarship.','https://artmuseum.princeton.edu/art/collections/objects/43487']]){const x=el('button','','e4piece');picture(x,i,t);x.append(el('span',t));x.onclick=()=>detail(t,d,i,u);row.append(x)}ret(q)}
+ if(k===19){const q=box('A game of authority');q.append(el('p','Select a piece to hear two perspectives.'));action(q,'Approach the chessboard',()=>{scene.style.backgroundImage="url('assets/chess4.png')";scene.classList.add('v21center');const d=box('What makes a leader?');d.classList.add('v20chess');const row=el('div','','v20board');const layout=el('div','','v21chesslayout');d.append(layout);layout.append(row);const answer=el('div','','v20answer');layout.append(answer);answer.append(el('p','Choose a highlighted piece on the board to begin the discussion.'));let n=0;for(const [t,id,question,s,i] of [['King','king4','What makes a leader legitimate?','A qualified caliph recognized through an accepted process.','A divinely designated imam of the rightful prophetic lineage.'],['Rook','rook4','Does legitimacy require political power?','The caliphate protects religion and governs worldly affairs.','The rightful imam retains religious legitimacy without political power.'],['Bishop','bishop4','Who interprets religion?','The ulama interpret scripture and law.','The imam provides authoritative religious guidance.'],['Pawn','pawn4','What is expected of believers?','Recognize legitimate leadership and fulfill religious duties.','Allegiance to the rightful imam has spiritual significance.']]){const x=el('button','','v20piece');picture(x,id,t);x.setAttribute('aria-label',t);x.title=t;const col=[4,0,2,6][n],dest=[[4,6],[0,3],[5,4],[6,5]][n++];x.style.left=col*12.5+'%';x.style.top='87.5%';x.onclick=()=>{x.style.left=dest[0]*12.5+'%';x.style.top=dest[1]*12.5+'%';answer.replaceChildren(el('h3',question),el('p','Sunni perspective: '+s),el('p','Ismaʿili perspective: '+i));sfx('chess')};row.append(x)}disclaimer(d,'Simplified historical perspectives; modern chess pieces are symbolic.');ret(d)});ret(q)}
+ if(k===20){const evidence=[['The accusation','The Baghdad Manifesto of 1011 challenged Fatimid claims to prophetic descent. It was issued in a context of political rivalry.'],['The Fatimid position','Al-Nuʿmān’s writings articulate the centrality of the rightful imam and his religious authority.'],['The later historian','Ibn Khaldun questioned the reliability of politically motivated accusations against Fatimid ancestry.']];let i=0;function draw(){const q=box('Evidence '+(i+1)+' of 3');q.append(el('h3',evidence[i][0]),el('p',evidence[i][1]));disclaimer(q,'Historical summary, not a verbatim quotation.');if(i<2)action(q,'Reveal next evidence',()=>{i++;draw()});else{q.append(el('p','Claims to legitimacy must be read in their political context.'));ret(q)}if(i>0)action(q,'Previous',()=>{i--;draw()});}draw()}
+ if(k===21){intro('Explore the scholar’s desk.');hot('Astrolabe',15,28,()=>detail('Science in the service of faith','Astronomy helped establish prayer times, calendars and the qibla. Ibn Yūnus (d. 1009) worked in Fatimid Egypt and developed mathematical methods relevant to the qibla. The scholar in this story is fictional.'));hot('Manuscript',45,19,()=>detail('A shared direction','“So turn your face toward al-Masjid al-Haram.” — Qur’an 2:144. Muslims orient their prayers towards the same sacred centre.',null,'https://quran.com/2/144'));hot('Find the qibla',83,24,()=>{const cities=[['Cairo',51.5,60],['Baghdad',69.4,46],['Córdoba',19.5,34]],target=[65,72];const q=box('Three cities. One destination.');q.classList.add('v20map');scene.classList.add('v21center');q.append(el('p','Drag each city’s arrow towards the gold Mecca marker. The sliders also work with your keyboard.'));const map=el('div','','v20mapfield');q.append(map);const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');map.append(svg);const mark=el('span','◆ Mecca','v20mark');mark.style.left='78%';mark.style.top='78%';map.append(mark);let count=0;const result=el('p','0 / 3 aligned');const controls=el('div','','v20controls');q.append(controls,result);cities.forEach(([name,x,y])=>{const label=el('span',name,'v20mark');label.style.left=x+'%';label.style.top=y+'%';map.append(label);const line=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:x,y1:y,x2:x,y2:y+18,stroke:'#fff0bd','stroke-width':1}))line.setAttribute(k,v);svg.append(line);const wrap=el('label',name);const slider=el('input');slider.type='range';slider.min=0;slider.max=360;slider.value=180;wrap.append(slider);controls.append(wrap);let done=false;function rotate(){const a=Number(slider.value)*Math.PI/180;const dx=target[0]-x,dy=target[1]-y;const angle=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;line.setAttribute('x2',x+18*Math.sin(a));line.setAttribute('y2',y-18*Math.cos(a));if(!done&&Math.abs(((Number(slider.value)-angle+540)%360)-180)<12){done=true;slider.disabled=true;line.setAttribute('x2',target[0]);line.setAttribute('y2',target[1]);line.setAttribute('stroke','#ffca55');wrap.append(el('span',' ✓'));count++;sfx('correct');result.textContent=count===3?'Different rulers. Different cities. A shared direction of prayer.':count+' / 3 aligned'}}slider.oninput=rotate;const handle=el('button','➤','v21needle');handle.setAttribute('aria-label','Rotate arrow from '+name);handle.style.left=x+'%';handle.style.top=y+'%';map.append(handle);function sync(){handle.style.transform='translate(-50%,-50%) rotate('+(Number(slider.value)-90)+'deg)';rotate();if(done){handle.disabled=true;handle.style.opacity='0'}}slider.oninput=sync;function drag(e){if(done)return;const r=map.getBoundingClientRect();const dx=(e.clientX-r.left)/r.width*100-x,dy=(e.clientY-r.top)/r.height*100-y;slider.value=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;sync()}handle.onpointerdown=e=>{handle.setPointerCapture(e.pointerId);drag(e)};handle.onpointermove=e=>{if(handle.hasPointerCapture(e.pointerId))drag(e)};sync()});disclaimer(q,'Schematic city positions and directions, not historical or navigational bearings.');back(q)})}
+ if(k===22){const q=box('Something feels familiar…');q.classList.add('v20final');scene.classList.add('v21center');const row=el('div','','e4row v20art');q.append(row);const d=picture(row,'diagram4','Incomplete diagram'),c=picture(row,'compass','Zafar’s compass');const flash=picture(q,'illustration','The original library tile');flash.className='v20flash';flash.hidden=true;const result=el('p');const finish=()=>{result.textContent='Different paths. One destination. One final piece remains missing.';const collect=action(q,diagramCollected?'Artifact collected ✓':'Collect artifact ✧',()=>{if(diagramCollected)return;diagramCollected=true;collect.disabled=true;renderPage(currentSpread);clueCollected({image:'diagram4',label:'Mysterious diagram',note:'Different paths. One destination. One final piece remains missing.'})});collect.disabled=diagramCollected};const start=action(q,'Bring the compass closer',()=>{start.disabled=true;start.hidden=true;q.classList.add('v20playing');flash.hidden=false;sfx('compass');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{if(q.isConnected){q.classList.remove('v20playing');flash.hidden=true;q.classList.add('v20done');finish()}},reduced?50:6500)});q.append(result);ret(q);if(diagramCollected){start.hidden=true;finish()}}
+
+}
+
+/* Entry 1 only: the compass wakes slowly. No shaking — a soft drift and a rising golden glow. */
+function awakenCompass(){
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const b=panel('The compass awakens');const scene=el('div','','awakening');b.append(scene);
+ picture(scene,'compass','The compass awakens');
+ scene.append(el('div','','awakening-halo'),el('div','','awakening-ring'),el('div','','awakening-ring'));
+ const message=el('p','The needle stirs…','awakening-message');b.append(message);
+ const next=action(b,'Follow the Compass →',()=>{closeDiaryModal();turnDiary(1)});
+ next.classList.add('awakening-next');next.disabled=true;
+ sfx('compass');
+ setTimeout(()=>{if(!scene.isConnected)return;scene.classList.add('awakened')},reduce?150:2700);
+ setTimeout(()=>{if(!next.isConnected)return;message.textContent='The compass points to a new destination.';next.disabled=false;next.classList.add('shown')},reduce?350:3700);
+}
+/* After Entries 2, 3 and 4: the new clue glides into the pouch. No compass sequence. */
+function nextChapterStart(){const entries=allSpreads(),chapterIndex=entries[currentSpread].chapterIndex;return entries.findIndex(e=>e.chapterIndex>chapterIndex)}
+function goNextEntry(){
+ const target=nextChapterStart();closeDiaryModal();
+ if(target<0)return;
+ const f=$('cinematicFade');f.style.transition='opacity .8s';f.style.opacity='1';f.style.zIndex='30';sfx('travel');
+ setTimeout(()=>{currentSpread=target;renderPage(target);f.style.opacity='0';setTimeout(()=>{f.style.zIndex=''},900)},900);
+}
+function clueCollected(opts){
+ opts=opts||{};
+ const b=panel(opts.title||'Clue collected');
+ const scene=el('div','','clue-scene');b.append(scene);
+ (opts.images||[opts.image||'compass']).forEach(name=>picture(scene,name,opts.label||'Clue'));
+ scene.append(el('div','','clue-ring'));
+ if(opts.note)b.append(el('p',opts.note));
+ b.append(el('p','✦ Added to your pouch: '+(opts.label||'clue'),'clue-status'));
+ const next=action(b,'Continue Journey →',goNextEntry);
+ next.classList.add('clue-next');next.disabled=true;
+ sfx('collect');
+ setTimeout(()=>{if(!next.isConnected)return;next.disabled=false;next.classList.add('shown')},1700);
+}
+const labels=['','Read the hadith','Examine the pouch','Explore the three perspectives','Speak to the boy','Explore Bay’ah','Examine the fragment','Attend the Qur’anic lesson','Reconstruct the Constitution of Medina','Respond to the masked man','Examine the mysterious letter','Investigate the bookseller’s desk','Face the examination','A window through time','The closed doors: scholarly exclusion','The closed doors: contemporary reflection','Examine and collect the rival coins','Explore the merchant’s stall','Enter Dār al-ʿIlm','Listen to the chess debate','Investigate the rival claims','Find the qibla','Examine the mysterious diagram','A meal with the world','The pilgrimage denied','One sanctuary, four traditions','Reconstruct the journey'];
+function renderPage(index){furthestSpread=Math.max(furthestSpread,index);const entries=allSpreads();const {chapter,spread,spreadIndex}=entries[index];const right=$('journal'),left=$('diaryArtifacts');right.replaceChildren();left.replaceChildren();left.className='diary-artifacts '+(spreadIndex===0?'intro-page':'text-page');function fill(area,lines){for(const line of lines){const p=el('p');for(const part of line.split(/(\[(?:[1-9]|1[0-9]|2[0-6])\]|\*[^*]+\*)/g)){if(/^\[(?:[1-9]|1[0-9]|2[0-6])\]$/.test(part)){const k=Number(part.slice(1,-1));const btn=el('button',labels[k]+' ↗','inline-ref');btn.onclick=()=>{inspect(k);btn.classList.add('visited')};if(visited.has(k))btn.classList.add('visited');p.append(btn)}else if(part.startsWith('*')&&part.endsWith('*'))p.append(el('em',part.slice(1,-1)));else p.append(document.createTextNode(part))}area.append(p)}}if(spreadIndex===0){if(chapter.intro){const img=el('img');img.src=chapter.intro;img.alt='Decorative journal collage';left.append(img)}if(spread.title)right.append(el('h2',spread.title));fill(right,spread.text||[])}else{fill(left,spread.left||[]);fill(right,spread.text||[])}right.scrollTop=0;left.scrollTop=0;updateScrollCues();$('diaryMeta').textContent=chapter.title+' · '+(spreadIndex+1)+' / '+chapter.spreads.length;$('diaryCount').textContent=(index+1)+' / '+entries.length;const boundary=entries[index+1]&&entries[index+1].chapterIndex!==entries[index].chapterIndex;$('prev').disabled=index===0;$('nextSpread').disabled=false;$('nextSpread').textContent=index===entries.length-1?'Close the diary':boundary?'Follow compass →':'Next →';}
+/* ===== AUDIO — music and sound effects. Change the volumes here. =====
+   Values are fractions of full volume: .12 = 12%. */
+const AUDIO_VOLUME={
+  music:{main:.12,tension:.20,market:.18},
+  sfx:{click:.15,tile:.35,travel:.45,collect:.35,compass:.40,correct:.25,wrong:.20,knock:.40,door:.40,chess:.30,reveal:.45}
+};
+const MUSIC_FILES={main:'assets/ambient_main.mp3',tension:'assets/ambient_tension.mp3',market:'assets/ambient_market.mp3'};
+const MUSIC_FADE=1.5;   /* crossfade length, seconds */
+const MUSIC_DUCK=.4;    /* music level during a big cinematic effect */
+const DUCK_MS=2400;     /* how long the music stays lowered, ms */
+const SFX_DUCK=['tile','travel','compass','reveal'];
+let ctx,master,soundOn=true,audioReady=false,musicScene='main',musicA=null,musicB=null,musicFront='A',duckUntil=0,lastSfxAt=0;
+let musicHeld=false,revealCue=null,backInDiary=false,restoreTimer=0,hushTimer=0,cineOn=false,cineTimer=0;
+const musicTracks=new Set();
+function createMusic(scene){const a=new Audio(MUSIC_FILES[scene]);musicTracks.add(a);return a;}
+
+function ensureAudio(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=soundOn?1:0;master.connect(ctx.destination)}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume()}
+
+/* Page-turn paper sound. The page flip keeps its original sound. */
+function rustle(){if(!soundOn||(musicHeld&&!cineOn))return;ensureAudio();if(!ctx)return;const length=Math.floor(ctx.sampleRate*.3),buf=ctx.createBuffer(1,length,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/length)*.22;const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=1000;source.buffer=buf;source.connect(filter);filter.connect(master);source.start()}
+
+/* Fade one audio element to a level. */
+function fadeAudio(a,to,ms){if(!a)return;clearInterval(a._fade);const from=Number.isFinite(a.volume)?a.volume:0,start=performance.now();a._fade=setInterval(()=>{const t=Math.min(1,(performance.now()-start)/Math.max(1,ms));a.volume=Math.max(0,Math.min(1,from+(to-from)*t));if(t>=1){clearInterval(a._fade);a._fade=null;if(to<=0){try{a.pause()}catch(e){}}}},40)}
+function musicEl(){return musicFront==='A'?musicA:musicB}
+function musicTarget(){return soundOn&&audioReady&&!musicHeld?AUDIO_VOLUME.music[musicScene]*(Date.now()<duckUntil?MUSIC_DUCK:1):0}
+function playEl(a){if(!a)return;const p=a.play();if(p&&p.catch)p.catch(()=>{})}
+function startMusic(){if(!soundOn||!audioReady||musicHeld||musicEl())return;const a=createMusic(musicScene);a.loop=true;a.preload='auto';a.volume=0;playEl(a);musicA=a;musicFront='A';fadeAudio(a,musicTarget(),MUSIC_FADE*1000)}
+/* Change the background scene. The main track never restarts for a page turn. */
+function setMusic(scene){scene=MUSIC_FILES[scene]?scene:'main';if(scene===musicScene)return;musicScene=scene;if(!soundOn||!audioReady||musicHeld)return;const old=musicEl(),a=createMusic(scene);a.loop=true;a.preload='auto';a.volume=0;playEl(a);if(musicFront==='A')musicB=a;else musicA=a;musicFront=musicFront==='A'?'B':'A';fadeAudio(a,musicTarget(),MUSIC_FADE*1000);if(old)fadeAudio(old,0,MUSIC_FADE*1000)}
+/* Lower the music under a big sound effect, then bring it back. */
+function duckMusic(ms){if(!soundOn||musicHeld)return;const len=ms||DUCK_MS;duckUntil=Date.now()+len;fadeAudio(musicEl(),musicTarget(),250);setTimeout(()=>{if(!musicHeld&&soundOn&&Date.now()>=duckUntil-50)fadeAudio(musicEl(),musicTarget(),700)},len)}
+function stopMusic(){for(const a of musicTracks)if(a){clearInterval(a._fade);a._fade=null;a.volume=0;try{a.pause()}catch(e){}}}
+function resumeMusic(){if(musicHeld||!soundOn)return;const a=musicEl();if(a){playEl(a);fadeAudio(a,musicTarget(),600)}else startMusic()}
+/* Entry 5 documentary: the background music fades out while the film plays, then returns. */
+function hushForFilm(){if(!soundOn||!audioReady)return;musicHeld=true;const a=musicEl();if(a)fadeAudio(a,0,1600);clearTimeout(hushTimer);hushTimer=setTimeout(()=>{if(musicHeld)stopMusic()},1700)}
+function restoreAfterFilm(){if(cineOn)return;if(!musicHeld)return;musicHeld=false;if(!soundOn||!audioReady)return;const a=musicEl();if(a){playEl(a);fadeAudio(a,musicTarget(),2200)}else startMusic()}
+
+/* ===== Final reveal: one exclusive cinematic audio state. =====
+   The state begins when the compass is placed and ends only when the reader
+   returns to the diary at the end of the farewell. Until then nothing may
+   start, resume or raise ambient music. The reveal soundtrack plays once and
+   is never repeated; if it ends early the scene stays silent. */
+function beginCinematic(){
+ if(cineOn)return;
+ cineOn=true;
+ clearTimeout(restoreTimer);clearTimeout(hushTimer);clearTimeout(cineTimer);
+ backInDiary=false;duckUntil=0;
+ musicHeld=true;
+ /* Fade every ambient layer down, then stop it outright. */
+ for(const a of musicTracks){if(!a)continue;clearInterval(a._fade);a._fade=null;fadeAudio(a,0,1600)}
+ cineTimer=setTimeout(()=>{for(const a of musicTracks){if(!a)continue;clearInterval(a._fade);a._fade=null;a.volume=0;try{a.pause()}catch(e){}}},1700);
+}
+function startRevealCue(){
+ if(!cineOn||revealCue)return;
+ const cue=sfx('reveal',true);
+ if(!cue)return;
+ revealCue=cue;
+ /* One element, looping, for the whole cinematic. Nothing restarts it. */
+ cue.loop=true;
+}
+/* Only the reader's explicit return to the diary ends the cinematic audio. */
+function endCinematic(){
+ if(!cineOn)return;
+ cineOn=false;
+ clearTimeout(cineTimer);
+ if(revealCue){const c=revealCue;revealCue=null;c.loop=false;fadeAudio(c,0,1400)}
+ musicHeld=false;backInDiary=false;
+ if(!soundOn||!audioReady)return;
+ const a=musicEl();if(a){playEl(a);fadeAudio(a,musicTarget(),2600)}else startMusic();
+}
+/* A short silence after the reveal, then the music returns gently. */
+function scheduleRestore(){if(cineOn)return;if(!musicHeld||!backInDiary)return;clearTimeout(restoreTimer);restoreTimer=setTimeout(bringMusicBack,1800)}
+/* The reader came back to the diary. Wait for the reveal to finish first. */
+function releaseMusic(){
+ if(!musicHeld)return;
+ backInDiary=true;
+ if(cineOn)return;
+ if(revealCue&&!revealCue.ended)return;
+ scheduleRestore();
+}
+function bringMusicBack(){
+ if(cineOn)return;
+ if(!musicHeld)return;
+ musicHeld=false;backInDiary=false;revealCue=null;
+ if(!soundOn||!audioReady)return;
+ const a=musicEl();if(a){playEl(a);fadeAudio(a,musicTarget(),2200)}else startMusic();
+}
+
+/* One pool per effect, so repeated sounds do not cut each other off. */
+const sfxPools={};
+function sfx(name,noDuck,force){if(!soundOn||(musicHeld&&name!=='reveal'&&!(force&&cineOn)))return;const vol=AUDIO_VOLUME.sfx[name];if(vol===undefined)return;if(name!=='click')lastSfxAt=performance.now();if(SFX_DUCK.indexOf(name)>=0&&!noDuck)duckMusic(DUCK_MS);const pool=sfxPools[name]||(sfxPools[name]=[]);let a=pool.filter(x=>x.paused)[0];if(!a){a=new Audio('assets/sfx_'+name+'.mp3');a.preload='auto';pool.push(a);if(pool.length>3)pool.shift()}try{a.currentTime=0}catch(e){}a.volume=vol;playEl(a);return a}
+/* A special effect played: block the general click that follows it. */
+function markSpecial(){lastSfxAt=performance.now()}
+
+/* Browsers block autoplay. The first interaction starts the music. */
+function unlockAudio(){if(!audioReady){audioReady=true;if(soundOn)startMusic();return}if(musicHeld)return;if(soundOn&&musicEl()&&musicEl().paused)resumeMusic()}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true}));
+/* One click sound for every button and link, skipped when a special effect plays. */
+document.addEventListener('click',e=>{if(!soundOn)return;if(performance.now()-lastSfxAt<180)return;const t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"]'):null;if(!t||t.id==='audio')return;sfx('click',false,true)});
+
+$('audio').onclick=e=>{e.stopPropagation();soundOn=!soundOn;const b=$('audio');b.textContent=soundOn?'♫ Sound: ON':'♫ Sound: OFF';b.setAttribute('aria-pressed',String(soundOn));if(soundOn){audioReady=true;ensureAudio();if(master)master.gain.value=1;const cur=musicEl();if(cur&&cur.src.indexOf(MUSIC_FILES[musicScene])<0){stopMusic();musicA=null;musicB=null;musicFront='A'}startMusic();resumeMusic();if(revealCue&&revealCue.paused&&!revealCue.ended)playEl(revealCue);sfx('click')}else{stopMusic();if(revealCue&&!revealCue.paused)revealCue.pause();if(master)master.gain.value=0}};
+$('open').onclick=()=>{$('overlay').classList.remove('hidden');$('hint').classList.add('hidden');$('open').classList.add('hidden');rustle()};
+let dialogueIndex=0;
+function showDialogue(){
+ const dialogue=story.lawFirmDialogue||[];
+ if(dialogueIndex>=dialogue.length){
+  $('dialogue').classList.add('hidden');$('lawZafar').classList.add('hidden');$('lawMother').classList.add('hidden');
+  showLibraryTransition();return;
+ }
+ const item=dialogue[dialogueIndex];
+ $('speaker').textContent=item.speaker+(item.thought?' — INNER THOUGHT':'');
+ $('line').textContent=item.text;
+ $('line').classList.toggle('thought',!!item.thought);
+ $('lawZafar').classList.toggle('speaking',item.character==='zafar'&&!item.thought);
+ $('lawMother').classList.toggle('speaking',item.character==='mother');
+ $('lawZafar').classList.toggle('thinking',item.character==='zafar'&&!!item.thought);
+ $('dialogueNext').textContent=dialogueIndex===dialogue.length-1?'➜':'➜';
+}
+cont.onclick=()=>{
+ $('overlay').classList.add('hidden');stage.className='stage lawfirm scene-fade';
+ $('lawZafar').classList.remove('hidden');$('lawMother').classList.remove('hidden');
+ $('dialogue').classList.remove('hidden');dialogueIndex=0;showDialogue();rustle();
+};
+$('dialogueNext').onclick=()=>{dialogueIndex++;showDialogue()};
+
+let libraryIndex=0;
+function startLibrary(){
+ $('dialogue').classList.add('hidden');$('lawZafar').classList.add('hidden');$('lawMother').classList.add('hidden');$('transition').classList.add('hidden');
+ stage.className='stage library';$('libraryDialogue').classList.remove('hidden');libraryIndex=0;showLibraryLine();rustle();
+}
+function showLibraryLine(){
+ const lines=story.libraryThoughts||[];
+ if(libraryIndex>=lines.length){$('libraryDialogue').classList.add('hidden');$('libraryArtifact').classList.remove('hidden');$('artifactHint').classList.remove('hidden');return;}
+ $('librarySpeaker').textContent=lines[libraryIndex].speaker||'ZAFAR — INNER THOUGHT';$('libraryLine').textContent=lines[libraryIndex].text;
+ $('libraryNext').textContent=libraryIndex===lines.length-1?'Examine →':'➜';
+}
+$('libraryNext').onclick=()=>{libraryIndex++;showLibraryLine()};
+$('libraryArtifact').onclick=()=>{$('artifactTitle').textContent=story.artifact.title;$('artifactDescription').textContent=story.artifact.description;$('artifactPanel').classList.remove('hidden');sfx('tile')};
+
+let travelling=false;
+// A single full-stage fade prevents the background and scroll from flashing between scenes.
+function fadeBetween(change, duration=650){
+ return new Promise(resolve=>{
+  const veil=$('cinematicFade');
+  veil.style.transition=`opacity ${duration}ms ease`;
+  veil.style.opacity='1';
+  veil.style.pointerEvents='auto';
+  setTimeout(()=>{
+   change();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    veil.style.opacity='0';
+    setTimeout(()=>{veil.style.pointerEvents='none';resolve()},duration);
+   }));
+  },duration);
+ });
+}
+function showLibraryTransition(){
+ $('transition').classList.remove('hidden');
+ $('toDiary').textContent='Follow Zafar →';
+}
+function seedTravelParticles(){
+ const holder=$('travelParticles');holder.replaceChildren();
+ // Deterministic positions, avoiding layout shifts and image dependencies.
+ for(let i=0;i<30;i++){
+  const a=i*2.39996,r=6+(i%7)*3.2,el=document.createElement('i');el.className='travel-particle';
+  const x=61+Math.cos(a)*r*.75,y=53+Math.sin(a)*r;
+  el.style.setProperty('--x',x+'%');el.style.setProperty('--y',y+'%');
+  el.style.setProperty('--sz',(2+i%4*1.4)+'px');
+  el.style.setProperty('--dx',Math.cos(a)*(55+i%5*17)+'px');
+  el.style.setProperty('--dy',Math.sin(a)*(40+i%6*13)+'px');
+  el.style.setProperty('--dur',(2.0+(i%5)*.27)+'s');
+  el.style.setProperty('--delay',(.35+(i%8)*.16)+'s');holder.append(el);
+ }
+}
+$('artifactTouch').onclick=async()=>{
+ if(travelling)return;
+ travelling=true;
+ $('artifactTouch').disabled=true;
+ $('artifactPanel').classList.add('hidden');
+ $('artifactHint').classList.add('hidden');
+ $('libraryArtifact').classList.add('hidden');
+ seedTravelParticles();
+ const cinema=$('travelCinema');cinema.classList.add('active');
+ markSpecial();sfx('travel')
+ // One uninterrupted timeline: hold the black frame, then unfurl the scroll behind it.
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ await new Promise(resolve=>setTimeout(resolve,reduce?250:4700));
+ showSecondScroll();
+ await new Promise(resolve=>setTimeout(resolve,reduce?100:380));
+ cinema.classList.remove('active');
+};
+function showSecondScroll(){
+ $('libraryArtifact').classList.add('hidden');
+ stage.className='stage desk';
+ content.replaceChildren();
+ const h=document.createElement('h1');h.textContent=story.secondScroll.title;content.append(h);
+ for(const line of story.secondScroll.paragraphs){const p=document.createElement('p'),em=document.createElement('em');em.textContent=line;p.append(em);content.append(p)}
+ const b=document.createElement('button');b.className='button';b.textContent='Open Journal →';b.onclick=openDiary;content.append(b);
+ // Restart the parchment unfurl animation after it has been hidden.
+ const scroll=document.querySelector('.scroll');
+ scroll.style.animation='none';void scroll.offsetWidth;
+ scroll.style.animation='unfurl .9s cubic-bezier(.2,.8,.2,1) both';
+ $('overlay').classList.remove('hidden');rustle();
+}
+function openDiary(){
+ $('overlay').classList.add('hidden');stage.className='stage diary scene-fade';
+ for(const id of ['journal','diaryLeft','diaryMeta','diaryControls','inventoryButton','journalIndex'])$(id).classList.remove('hidden');
+ $('next').classList.add('hidden');currentSpread=0;renderPage(currentSpread);rustle();if(!diaryInstructions){diaryInstructions=true;const b=panel('Reading the journal');b.append(el('p','Scroll within each page to read the full entry. Select the golden links to explore historical discoveries. Use the arrow keys to turn pages or advance conversations.'));action(b,'Begin reading',closeDiaryModal);}
+}
+$('toDiary').onclick=async()=>{await fadeBetween(()=>startLibrary(),650)};
+function turnDiary(direction){
+ if(diaryFlipping||!$('diaryModal').classList.contains('hidden'))return;
+ if(direction>0&&currentSpread===allSpreads().length-1){finishJourney();return} const target=currentSpread+direction,entries=allSpreads();if(target<0||target>=entries.length||(entries[target].chapterIndex>entries[currentSpread].chapterIndex&&!canAdvance(entries[currentSpread].chapterIndex)))return;
+ if(entries[target].chapterIndex>entries[currentSpread].chapterIndex&&direction>0){diaryFlipping=true;const f=$('cinematicFade');f.style.transition='opacity .8s';f.style.opacity='1';f.style.zIndex='30';sfx('travel');setTimeout(()=>{currentSpread=target;renderPage(target);f.style.opacity='0';diaryFlipping=false},900);return;}
+ diaryFlipping=true;markSpecial();rustle();const sheet=$('flip'),back=direction<0;
+ const face=sheet.querySelector('.flip-face');face.replaceChildren();
+ const src=direction>0?$('journal'):($('diaryArtifacts').classList.contains('text-page')?$('diaryArtifacts'):null);
+ if(src){const copy=el('div','','flip-copy');copy.innerHTML=src.innerHTML;face.append(copy);copy.scrollTop=src.scrollTop}
+ sheet.classList.add(back?'turning-back':'turning');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{currentSpread=target;renderPage(currentSpread)},reduced?0:70);
+ setTimeout(()=>{sheet.classList.remove('turning','turning-back');face.replaceChildren();diaryFlipping=false},reduced?30:600);
+}
+$('prev').onclick=()=>turnDiary(-1);$('nextSpread').onclick=()=>turnDiary(1);
+let diaryInstructions=false;
+function updateScrollCues(){for(const [id,side] of [['journal','right'],['diaryArtifacts','left']]){const area=$(id);let cue=$('cue-'+side);if(!cue){cue=el('button','Scroll to continue reading ↓','scroll-cue '+side);cue.id='cue-'+side;stage.append(cue);cue.onclick=()=>area.scrollBy({top:area.clientHeight*.75,behavior:'smooth'});area.addEventListener('scroll',updateScrollCues)}const more=area.scrollHeight-area.clientHeight-area.scrollTop>=5;area.classList.toggle('more',more);cue.classList.toggle('hidden',!more||area.classList.contains('intro-page')||!stage.classList.contains('diary'));}}
+window.addEventListener('resize',updateScrollCues);
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const forward=e.key==='ArrowRight'||e.key===' ',back=e.key==='ArrowLeft';if(!forward&&!back)return;if(e.key===' '&&e.target.tagName==='BUTTON')return;const visible=id=>!$(id).classList.contains('hidden');let target;if(visible('diaryModal')){const buttons=$('diaryModalBody').querySelectorAll('.boy-controls button');target=buttons[back?0:1]}else if(visible('dialogue')){if(back){e.preventDefault();dialogueIndex=Math.max(0,dialogueIndex-2);showDialogue();return}target=$('dialogueNext')}else if(visible('libraryDialogue')){if(forward)target=$('libraryNext')}else if(stage.classList.contains('diary')&&e.key!==' '){target=$(back?'prev':'nextSpread')}if(target){e.preventDefault();if(!target.disabled)target.click()}});
+
+let finalSolved=false;
+function entryFive(k){
+ const b=panel(labels[k]);$('diaryModal').classList.add('cinema4');const scene=el('div','','e5scene');b.append(scene);const bg={23:'meal5',24:'masked5',25:'congregation5',26:'puzzle5'}[k];scene.style.backgroundImage=`url('assets/${bg}.png')`;
+ const box=t=>{scene.querySelectorAll('.e5box').forEach(x=>x.remove());const q=el('div','','e5box');if(t)q.append(el('h2',t));scene.append(q);return q};const link=(q,t,u)=>{const a=el('a',t+' ↗');a.href=u;a.target='_blank';a.rel='noopener';q.append(a)};const hot=(t,x,y,fn)=>{const h=el('button',t,'e5hot');h.style.left=x+'%';h.style.top=y+'%';h.onclick=fn;scene.append(h);return h};const bar=el('div','','e5bar');scene.append(bar);const ret=()=>closeDiaryModal();
+ const ford='https://sourcebooks.fordham.edu/source/1354-ibnbattuta.asp', uk='https://www.gov.uk/government/publications/pakistan-country-policy-and-information-notes/country-policy-and-information-note-ahmadis-pakistan-march-2025-accessible';
+ if(k===23){const seen=new Set();const msg=el('p','Select a pilgrim to discover his journey.');bar.append(msg);action(bar,'Return to diary',ret);const people=[['Yūsuf · Fez',22,46,'“I left Fez with travellers heading east. Along the way, I studied with scholars whose names I had only encountered in manuscripts.”',['Fez','Tunis','Alexandria','Cairo','Damascus','Medina','Mecca'],'Knowledge travelled across borders.',ford],['Mūsā · Mali',50,36,'“My journey began beyond the great desert. We travelled with merchants and pilgrims until we reached Egypt. Perhaps you have heard of Mansa Musa?”',['Mali','Trans-Saharan routes','Cairo','Hijaz','Mecca'],'Muslim identity extended across diverse African societies.','https://www.historians.org/resource/travel-and-trade-in-later-medieval-africa/'],['Ḥasan · Gujarat',78,46,'“I travelled with merchants across the Indian Ocean. Wherever we stopped, there were Muslims with whom we could pray.”',['Gujarat','Arabian Sea','Aden','Red Sea','Jeddah','Mecca'],'Religious connections extended across oceans.','https://whc.unesco.org/en/list/1361/']];people.forEach((p,i)=>hot(p[0],p[1],p[2],()=>{const q=box(p[0]);q.append(el('p',p[3]));const r=el('div','','e5route');q.append(r);p[4].forEach((v,j)=>{const n=el('span',v+(j<p[4].length-1?' →':''));n.style.animationDelay=j*.25+'s';r.append(n)});q.append(el('h3',p[5]));disclaimer(q,'Fictional traveller and representative itinerary, not a documented individual journey.');link(q,'Historical context',p[6]);action(q,'Back to the meal',()=>{q.remove();seen.add(i);scene.querySelectorAll('.e5hot')[i].textContent=p[0]+' ✓';msg.textContent=seen.size===3?'Three journeys. One destination. Pilgrimage connected communities across borders.':`${seen.size}/3 journeys discovered`})}));hot('A traveller’s manuscript',20,86,()=>{const q=box('Ibn Battuta');q.append(el('p','He left Tangier in 1325 and reached Mecca in 1326. His travels were later recorded in the Riḥla.'));link(q,'Travel account',ford);action(q,'Back',()=>q.remove())});}
+ if(k===24){
+  const overlay=(title)=>{const o=el('div','','e5ov'),c=el('div','','e5ov-card'),head=el('div','','e5ov-head'),body=el('div','','e5ov-body');head.append(el('h3',title));const x=el('button','×','e5ov-x');x.setAttribute('aria-label','Close');head.append(x);c.append(head,body);o.append(c);scene.append(o);const shut=()=>{o.remove();restoreAfterFilm()};x.onclick=shut;o.addEventListener('click',e=>{if(e.target===o)shut()});return {body,shut}};
+  const passport=()=>{const ov=overlay('Pakistani passport application'),body=ov.body;
+   body.append(el('p','Click the document to zoom. Select a highlighted section to read its meaning.','e5ov-hint'));
+   const doc=el('div','','e5doc');body.append(doc);
+   const im=picture(doc,'passport5','Official declaration for Muslim applicants');
+   im.onclick=()=>doc.classList.toggle('zoom');
+   const seen=new Set(),out=el('p'),progress=el('p','0 / 3 sections examined');
+   const parts=[['Declaration for Muslims only','Pakistan’s 1974 constitutional amendment classifies Ahmadis as non-Muslims for legal purposes, despite their own identification as Muslims.'],['Declaration concerning prophethood','Applicants seeking recognition as Muslims must affirm a particular understanding of finality of prophethood and reject the claims of Mirza Ghulam Ahmad.'],['Classification of followers','The declaration requires applicants to classify Ahmadis as non-Muslim. For an Ahmadi, signing would conflict with their religious convictions.']];
+   parts.forEach((p,i)=>{const h=el('button',String(i+1),'e5annotation');h.setAttribute('aria-label',p[0]);const pos=[[33,14,35,10],[1,47,98,20],[1,67,98,8]][i];Object.assign(h.style,{left:pos[0]+'%',top:pos[1]+'%',width:pos[2]+'%',height:pos[3]+'%'});doc.append(h);h.onclick=()=>{seen.add(i);h.classList.add('done');out.textContent=p[0]+': '+p[1];progress.textContent=seen.size+' / 3 sections examined'}});
+   body.append(progress,out);
+   link(body,'Official form','https://mofa.gov.pk/storage/files/1/65380a2d0e4db.pdf');
+   link(body,'Human Rights Watch','https://www.hrw.org/news/2018/06/29/pakistan-ensure-ahmadi-voting-rights');
+   link(body,'UK Home Office',uk);
+   action(body,'Close',ov.shut)};
+  const story=()=>{window.open('https://www.bbc.com/news/av/world-45275811','_blank','noopener,noreferrer')};
+  bar.append(el('p','The document that stands between him and Mecca.'));
+  bar.append(el('p','Pakistan’s 1974 constitutional amendment classifies Ahmadis as non-Muslims for legal purposes, despite their own identification as Muslims. An applicant for a Pakistani passport must classify Ahmadis as non-Muslim, which for an Ahmadi would conflict with their religious convictions. Documentation requirements can obstruct access to Hajj for Ahmadis, though this does not mean every Ahmadi worldwide is barred from pilgrimage.','e5explain'));
+  const opts=el('div','','e5opts');
+  action(opts,'Examine the passport declaration',passport);
+  action(opts,'Watch a pilgrim’s story — BBC News, 2018 ↗',story);
+  bar.append(opts);
+  bar.append(el('p','He had spent his entire life facing Mecca in prayer. Yet he could not freely undertake the journey to it.','e5closeline'));
+  action(bar,'Return to diary',ret)
+ }
+ if(k===25){const seen=new Set();const m=el('p','Explore the four Sunni legal traditions.');bar.append(m);action(bar,'Return to diary',ret);const names=['Ḥanafī','Mālikī','Shāfiʿī','Ḥanbalī'];const positions=[[50,23],[23,53],[77,53],[50,72]];const info=['Associated with Abu Hanifa; influential in Iraq and later Central and South Asia.','Associated with Malik ibn Anas and the legal practices of Medina; influential in North and West Africa.','Associated with al-Shafi’i; influential in Egypt and regions connected by Indian Ocean networks.','Associated with Ahmad ibn Hanbal, encountered in the Miḥna chapter; emphasizes transmitted religious teachings.'];names.forEach((n,i)=>{const h=hot(n,...positions[i],()=>{seen.add(i);h.classList.add('done');h.querySelector('small').textContent='Explored ✓';m.textContent=seen.size===4?'Four traditions. One sacred centre.':'Distinct congregations, shared direction.';go.disabled=seen.size!==4;const q=box(n);q.append(el('p',info[i]));action(q,'Back to the sanctuary',()=>q.remove())});h.classList.add('e5cong');h.textContent='';h.append(el('strong',n),el('small','Explore ↗'))});const go=action(bar,'Continue',()=>{const q=box('Four traditions. One sacred centre.');q.append(el('p','Ibn Battuta described separate Sunni congregations in Mecca. Distinct practices could coexist within a shared sacred space, without eliminating religious boundaries.'));disclaimer(q,'Conceptual illustration, not an exact reconstruction. These four schools do not represent all Islamic traditions. See also Christopher Melchert, The Formation of the Sunni Schools of Law.');link(q,'Travel account',ford);action(q,'Return to diary',ret)});go.disabled=true;}
+ if(k===26){
+ const board=el('div','','e5board');scene.insertBefore(board,bar);const restored=new Set();let selected=-1;const msg=el('p','Match each artifact to its meaning. Select or drag an artifact, then choose a memory.');bar.append(msg);action(bar,'Return to diary',ret);
+ const memories=[['fragment','Community','community_memory','The Constitution of Medina recognised distinct communities and shared obligations.'],['letter_folded','Belief','examroom','The Miḥna raised the question of who could define acceptable belief.'],['abbas_clean','Authority','chess4','Rival caliphates claimed authority, yet wider religious connections endured.'],['diagram4','Direction','map4','From different places, Muslims turned towards one sacred destination.']];
+  const center=el('button','','e5center');
+center.setAttribute('aria-label','Centre of the diagram');
+board.append(center);const tray=el('div','','e5tray');board.append(tray);const pieces=[],slots=[];
+ function art(q,i){picture(q,memories[i][0],memories[i][1]);if(i===2)picture(q,'fatimid_clean','Fatimid coin')}
+ function choose(i){selected=i;pieces.forEach((x,j)=>x.classList.toggle('selected',i===j));msg.textContent=i===4?'Place the compass at the centre.':'Now choose the matching memory.'}
+ function match(i){if(restored.has(i))return;if(selected!==i){sfx('wrong');msg.textContent='Try another artifact or memory.';return}restored.add(i);sfx('correct');pieces[i].disabled=true;pieces[i].classList.add('used');slots[i].replaceChildren();art(slots[i],i);slots[i].append(el('small',memories[i][1]+' ✓'));slots[i].disabled=true;selected=-1;const q=box(memories[i][1]);const images=el('div','','e5memory');q.append(images);picture(images,memories[i][2],memories[i][1]);
+q.append(el('p',memories[i][3]));action(q,'Continue',()=>{q.remove();
+if(restored.size===4)awaken();
+else msg.textContent=restored.size+'/4 memories restored'})}
+ memories.forEach((m,i)=>{const z=el('button',m[1],'e5target target'+i);board.append(z);slots.push(z);z.onclick=()=>match(i);z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();selected=Number(e.dataTransfer.getData('text/plain'));match(i)};const a=el('button','','e5artifact');art(a,i);a.setAttribute('aria-label',m[1]+' artifact');tray.append(a);pieces.push(a);a.draggable=true;a.onclick=()=>choose(i);a.ondragstart=e=>{choose(i);e.dataTransfer.setData('text/plain',String(i))}});
+ const comp=el('button','','e5artifact e5compass');picture(comp,'compass','Compass');comp.setAttribute('aria-label','Compass');tray.append(comp);pieces.push(comp);comp.disabled=true;comp.draggable=true;comp.onclick=()=>choose(4);comp.ondragstart=e=>{if(comp.disabled){e.preventDefault();return}choose(4);e.dataTransfer.setData('text/plain','4')};/* All four memories restored: the centre calls for the compass. */
+ function awaken(){if(board.classList.contains('armed'))return;
+  board.classList.add('armed');
+  scene.classList.add('e5dim');
+  comp.disabled=false;
+  msg.className='e5prompt';
+  msg.textContent='Place the compass at the centre.';
+  sfx('compass')}
+ center.onclick=()=>{if(restored.size===4&&selected===4)reveal()};center.ondragover=e=>e.preventDefault();center.ondrop=e=>{e.preventDefault();if(restored.size===4&&e.dataTransfer.getData('text/plain')==='4')reveal()};
+  function reveal(){if(scene.querySelector('.e5transform'))return;
+  board.classList.add('transforming');
+  board.style.pointerEvents='none';
+  bar.style.visibility='hidden';
+  beginCinematic();
+  const q=el('div','','e5transform');
+  scene.append(q);
+  q.append(el('div','','e5cine-veil'));
+  q.append(el('div','','e5cine-halo'));
+  const cc=el('img');cc.src='assets/compass.png';cc.alt='The compass awakens';cc.className='e5cine-compass';q.append(cc);
+  const flash=el('div','','e5cine-flash');q.append(flash);
+  const tile=el('img');tile.src='assets/illustration.png';tile.alt='Original British Museum tile';tile.className='e5cine-tile';q.append(tile);
+  function finish(){
+   const r=box('Many peoples. Many traditions. Many authorities.');
+   r.classList.add('e5fin');
+   picture(r,'illustration','British Museum tile');
+   r.append(el('p','Unity does not have to mean uniformity.'));
+   disclaimer(r,'The Ottoman tile dates centuries after this scene; its appearance here is a fictional device.');
+   link(r,'British Museum · 2009,6039.1','https://www.britishmuseum.org/collection/object/W_2009-6039-1');
+   action(r,'Return to diary',()=>{finalSolved=true;renderPage(currentSpread);ret()});
+   q.style.zIndex='6';
+   setTimeout(()=>{q.remove();board.remove()},1700);
+  }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){
+   q.classList.add('dim');
+   setTimeout(()=>{q.classList.add('show');startRevealCue()},350);
+   setTimeout(()=>{q.classList.add('tiled');cc.remove()},900);
+   setTimeout(finish,1900);
+   return;
+  }
+  setTimeout(()=>{if(q.isConnected)q.classList.add('dim')},60);
+  /* The four matched artifacts glow in place before their light departs. */
+  setTimeout(()=>{
+   if(!q.isConnected)return;
+   q.classList.add('show');
+   [0,1,2,3].forEach((i,n)=>{
+    const rq=q.getBoundingClientRect();
+    const r=slots[i].getBoundingClientRect();
+    const s=el('div','','e5src');
+    s.style.left=(r.x+r.width/2-rq.x)+'px';
+    s.style.top=(r.y+r.height/2-rq.y)+'px';
+    s.style.animationDelay=(n*.35)+'s';
+    q.append(s);
+   });
+  },1300);
+  setTimeout(()=>{if(q.isConnected)cc.classList.add('wake')},2400);
+  setTimeout(()=>{if(q.isConnected)startRevealCue()},4600);
+  [0,1,2,3].forEach((i,n)=>{
+   setTimeout(()=>{
+    if(!q.isConnected)return;
+    const r1=slots[i].getBoundingClientRect(),r2=cc.getBoundingClientRect(),rq=q.getBoundingClientRect();
+    const x1=r1.x+r1.width/2-rq.x,y1=r1.y+r1.height/2-rq.y,x2=r2.x+r2.width/2-rq.x,y2=r2.y+r2.height/2-rq.y;
+    const s=el('div','','e5stream');
+    s.style.left=x1+'px';s.style.top=y1+'px';s.style.width=Math.hypot(x2-x1,y2-y1)+'px';
+    s.style.transform='rotate('+(Math.atan2(y2-y1,x2-x1)*180/Math.PI)+'deg)';
+    q.append(s);
+    setTimeout(()=>s.remove(),1900);
+   },4600+n*620);
+  });
+  setTimeout(()=>{
+   if(!q.isConnected)return;
+   q.classList.add('surge');
+   for(let n=0;n<14;n++){
+    const s=el('div','','e5cine-spark');
+    s.style.left=(46+Math.random()*8)+'%';
+    s.style.top=(44+Math.random()*14)+'%';
+    s.style.animationDelay=(Math.random()*1.8)+'s';
+    s.style.animationDuration=(2.6+Math.random()*2)+'s';
+    q.append(s);
+   }
+  },6300);
+  setTimeout(()=>{if(q.isConnected)flash.classList.add('on')},9700);
+  setTimeout(()=>{
+   if(!q.isConnected)return;
+   q.classList.add('tiled');
+   cc.remove();
+   q.querySelectorAll('.e5src').forEach(n=>n.remove());
+   /* A few slow particles linger over the tile. */
+   for(let n=0;n<8;n++){
+    const sp=el('div','','e5cine-spark');
+    sp.style.left=(28+Math.random()*44)+'%';
+    sp.style.top=(56+Math.random()*24)+'%';
+    sp.style.animationDelay=(Math.random()*2.2)+'s';
+    sp.style.animationDuration=(4.5+Math.random()*2.5)+'s';
+    q.append(sp);
+   }
+  },10400);
+  setTimeout(()=>{if(q.isConnected)finish()},15200);
+ }
+ }
+}
+function finishJourney(){if(document.querySelector('.e5end'))return;const end=el('div','','e5end');stage.append(end);const ids=['journal','diaryLeft','diaryMeta','diaryControls','inventoryButton','journalIndex'];function resume(index){end.remove();ids.forEach(id=>$(id).classList.remove('hidden'));renderPage(currentSpread);if(index)$('journalIndex').click()}function nav(){const n=el('div','','e5endnav');end.append(n);action(n,'Return to diary',()=>{endCinematic();resume(false)});action(n,'Table of contents',()=>{endCinematic();resume(true)})}const btn=action(end,'✦ Open the farewell parchment',()=>{end.replaceChildren();const q=el('div','','e5farewell e5faq');const quote=el('blockquote','','e5faq-q');[['One Prophet for all, one faith, one belief.','0.3s'],['The sacred sanctuary is one, God is one, the Quran is one.','2.1s'],['It would have been no small thing had the Muslims been one too.','4.8s']].forEach(([t,d],i)=>{const p=el('p',(i===0?'“':'')+t+(i===2?'”':''));p.style.setProperty('--d',d);quote.append(p)});const credit=el('div','','e5faq-credit');credit.append(el('span','— Allama Muhammad Iqbal'),el('em','Jawab-e-Shikwa (1913)'));q.append(quote,credit,el('p','The End.','e5faq-end'));end.append(q);nav()});nav();ids.concat(['cue-left','cue-right']).forEach(id=>{if($(id))$(id).classList.add('hidden')});}
+
+
+</script><script>document.getElementById('rotateOk').onclick=function(){document.body.classList.add('rotate-ignore')};</script>
+</body></html>
